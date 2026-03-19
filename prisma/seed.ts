@@ -236,6 +236,23 @@ async function main() {
     dutyTeachers.push(teacher);
   }
 
+  // 额外：10 名没有年级归属的值日老师（用于本地测试“无年级归属”场景）
+  const noGradeDutyData = Array.from({ length: 10 }).map((_, idx) => ({
+    name: `未归属老师${idx + 1}`,
+    username: `nograde${idx + 1}`,
+  }));
+  for (const t of noGradeDutyData) {
+    await prisma.user.create({
+      data: {
+        name: t.name,
+        username: t.username,
+        password: hashedPassword,
+        role: "DUTY_TEACHER",
+        managedGrade: null,
+      },
+    });
+  }
+
   const gradeNameMap: Record<number, string> = { 1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "融通部" };
   const gradeLeaders = [];
   for (let grade = 1; grade <= 6; grade++) {

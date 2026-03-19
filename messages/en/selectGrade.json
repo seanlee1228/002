@@ -1,0 +1,9 @@
+{
+  "title": "Select Your Grade",
+  "subtitle": "You have not set your assigned grade. Please select one to continue.",
+  "label": "Assigned Grade",
+  "submit": "Confirm & Continue",
+  "submitting": "Saving...",
+  "success": "Grade saved. Please sign in again to continue.",
+  "failed": "Failed to save. Please try again."
+}

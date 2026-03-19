@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { logDataChange, logError, getClientIP } from "@/lib/logger";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 import { getChinaToday } from "@/lib/deadline";
+import { withGoldenSignals } from "@/lib/metrics";
 
 // GET: 获取指定日期的每日检查计划
 export async function GET(request: Request) {
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
 
   try {
@@ -63,12 +64,12 @@ export async function GET(request: Request) {
 }
 
 // POST: 创建/更新每日检查计划
-export async function POST(request: Request) {
+async function postDailyPlanHandler(request: Request) {
   const locale = await getLocale();
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (session.user.role !== "ADMIN") {
     return NextResponse.json({ error: t("onlyAdminCreatePlan") }, { status: 403 });
@@ -135,6 +136,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: t("dailyPlanCreateFailed") }, { status: 500 });
   }
 }
+export const POST = withGoldenSignals("api.daily-plan.post", postDailyPlanHandler);
 
 // DELETE: 删除每日计划
 export async function DELETE(request: Request) {
@@ -142,7 +144,7 @@ export async function DELETE(request: Request) {
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (session.user.role !== "ADMIN") {
     return NextResponse.json({ error: t("onlyAdminDeletePlan") }, { status: 403 });

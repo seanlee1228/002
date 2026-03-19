@@ -1,6 +1,6 @@
 # SSH 部署故障排查手册
 
-目标：恢复 `expect deploy.sh` 一键部署能力，让 Cursor 通过 SSH 从本机直接部署到服务器。
+目标：恢复通过 SSH 从本机直接部署到服务器的能力。**若项目已改用 `npm run deploy:ssh`**，请以 [docs/deploy-steps.md](deploy-steps.md) 为准；本页面向仍使用 `expect deploy.sh` 的旧流程。
 
 ---
 
@@ -9,7 +9,7 @@
 在你的 Mac 终端执行（会输出很多调试信息）：
 
 ```bash
-ssh -vvv admin@8.145.51.48 2>&1 | tee /tmp/ssh-debug.log
+ssh -vvv root@score.teach.ltd 2>&1 | tee /tmp/ssh-debug.log
 ```
 
 连接断开后，把 `/tmp/ssh-debug.log` 的**最后 50 行**发给我，便于精确定位断开阶段（KEX/认证等）。
@@ -65,7 +65,7 @@ MACs hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,h
 
 保存后重载：`sudo systemctl reload sshd`
 
-再从本机执行 `ssh admin@8.145.51.48` 测试。
+再从本机执行 `ssh root@score.teach.ltd` 测试。
 
 ### 5. 确认密钥权限
 

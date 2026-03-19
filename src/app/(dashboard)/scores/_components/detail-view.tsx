@@ -120,11 +120,27 @@ export function DetailView({ data, period, compact = false }: DetailViewProps) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         formatter: (params: any[]) => {
           if (!params || params.length === 0) return "";
-          const name = params[0].name || (params[0].data ? categories[params[0].data[1]] : "");
+          const first = params[0];
+          const name =
+            first.name ||
+            (Array.isArray(first.data) && typeof first.data[1] === "number"
+              ? categories[first.data[1]]
+              : "");
+
           let html = `<b>${name}</b>`;
           for (const p of params) {
-            const val = Array.isArray(p.data) ? p.data[0] : p.data;
-            html += `<br/>${p.marker} ${p.seriesName}: <b>${val}%</b>`;
+            // ECharts 会把柱状图的数据包装为 { value, itemStyle, ... }
+            const rawValue =
+              typeof p.value === "number"
+                ? p.value
+                : Array.isArray(p.data)
+                  ? p.data[0]
+                  : typeof p.data === "number"
+                    ? p.data
+                    : (p.data && typeof p.data.value === "number"
+                      ? p.data.value
+                      : 0);
+            html += `<br/>${p.marker} ${p.seriesName}: <b>${rawValue}%</b>`;
           }
           return html;
         },
@@ -155,7 +171,7 @@ export function DetailView({ data, period, compact = false }: DetailViewProps) {
       },
       series,
     };
-  }, [sortedItems, ct, t, ti]);
+  }, [sortedItems, ct, t, ti, itemTitle]);
 
   return (
     <div className={compact ? "space-y-4" : "space-y-6"}>
@@ -192,19 +208,19 @@ export function DetailView({ data, period, compact = false }: DetailViewProps) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-v-border bg-v-thead">
-                  <th className="px-4 py-3 text-left text-v-text3 font-medium">{t("colDate")}</th>
-                  <th className="px-4 py-3 text-left text-v-text3 font-medium">{t("colCheckItem")}</th>
-                  <th className="px-4 py-3 text-left text-v-text3 font-medium">{t("colPass")}</th>
-                  <th className="px-4 py-3 text-left text-v-text3 font-medium">{t("colScoredBy")}</th>
-                  <th className="px-4 py-3 text-left text-v-text3 font-medium">{t("colComment")}</th>
+                  <th className="px-4 py-3 text-left text-v-text3 font-medium whitespace-nowrap">{t("colDate")}</th>
+                  <th className="px-4 py-3 text-left text-v-text3 font-medium whitespace-nowrap">{t("colCheckItem")}</th>
+                  <th className="px-4 py-3 text-left text-v-text3 font-medium whitespace-nowrap">{t("colPass")}</th>
+                  <th className="px-4 py-3 text-left text-v-text3 font-medium whitespace-nowrap">{t("colScoredBy")}</th>
+                  <th className="px-4 py-3 text-left text-v-text3 font-medium whitespace-nowrap">{t("colComment")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-v-border">
                 {data.dailyRecords.map((r, i) => (
                   <tr key={`${r.date}-${r.checkItem.code}-${i}`} className="hover:bg-v-hover transition-colors">
-                    <td className="px-4 py-3 font-mono text-v-text2">{r.date}</td>
-                    <td className="px-4 py-3 text-v-text1">{itemTitle(r.checkItem)}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 font-mono text-v-text2 whitespace-nowrap">{r.date}</td>
+                    <td className="px-4 py-3 text-v-text1 whitespace-nowrap">{itemTitle(r.checkItem)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
                       {r.passed === true ? (
                         <Chip size="sm" variant="flat" classNames={{ base: "bg-emerald-500/20", content: "text-emerald-400" }}>{t("pass")}</Chip>
                       ) : r.passed === false ? (
@@ -213,7 +229,7 @@ export function DetailView({ data, period, compact = false }: DetailViewProps) {
                         <span className="text-v-text4">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-v-text3 text-xs">
+                    <td className="px-4 py-3 text-v-text3 text-xs whitespace-nowrap">
                       <span>{r.scoredByName || "—"}</span>
                       {r.reviewAction && (
                         <span className="ml-1 text-blue-400" title={r.reviewedByName ?? ""}>✓</span>
@@ -246,16 +262,16 @@ export function DetailView({ data, period, compact = false }: DetailViewProps) {
               <tbody className="divide-y divide-v-border">
                 {data.weeklyRecords.map((r, i) => (
                   <tr key={`${r.date}-${r.checkItem.code}-${i}`} className="hover:bg-v-hover transition-colors">
-                    <td className="px-4 py-3 font-mono text-v-text2">{r.date}</td>
-                    <td className="px-4 py-3 text-v-text1">{itemTitle(r.checkItem)}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 font-mono text-v-text2 whitespace-nowrap">{r.date}</td>
+                    <td className="px-4 py-3 text-v-text1 whitespace-nowrap">{itemTitle(r.checkItem)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
                       {r.optionValue ? (
                         <Chip size="sm" variant="flat" classNames={{ base: "bg-v-input", content: "text-v-text2" }}>{r.optionValue}</Chip>
                       ) : (
                         <span className="text-v-text4">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-v-text3 text-xs">
+                    <td className="px-4 py-3 text-v-text3 text-xs whitespace-nowrap">
                       <span>{r.scoredByName || "—"}</span>
                       {r.reviewAction && (
                         <span className="ml-1 text-blue-400" title={r.reviewedByName ?? ""}>✓</span>

@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3001";
 const SCREENSHOT_DIR = path.join(process.cwd(), "test-results", "cross-role-common-screenshots");
 const IPHONE_16 = { width: 393, height: 852 };
 
@@ -30,7 +30,7 @@ test.describe("跨角色通用功能", () => {
     const redirectedToLogin = urlAfterRoot.includes("/login");
     loginResults.push(redirectedToLogin ? "✅ 未登录访问 / → 重定向到 /login" : "⚠️ 未登录访问 / 未重定向到 /login（当前为骨架屏）");
 
-    await page.goto(BASE_URL + "/login", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/login", { waitUntil: "domcontentloaded" });
     await page.getByPlaceholder(/用户名|Username/).fill("admin");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
     await page.getByRole("button", { name: /登\s*录|Sign in/ }).click();
@@ -48,12 +48,12 @@ test.describe("跨角色通用功能", () => {
     await page.waitForTimeout(2500);
     loginResults.push(page.url().includes("/login") ? "✅ 点击登出 → 重定向到 /login" : "❌ 登出后未到 /login");
 
-    await page.goto(BASE_URL + "/", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     loginResults.push(page.url().includes("/login") ? "✅ 登出后再访问 / → 重定向到 /login" : "⚠️ 登出后访问 / 未重定向");
 
     // 重新登录以便后续移动端/主题/语言
-    await page.goto(BASE_URL + "/login", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/login", { waitUntil: "domcontentloaded" });
     await page.getByPlaceholder(/用户名|Username/).fill("admin");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
     await page.getByRole("button", { name: /登\s*录|Sign in/ }).click();
@@ -61,7 +61,7 @@ test.describe("跨角色通用功能", () => {
 
     // ---------- 2. 移动端 393x852 ----------
     await page.setViewportSize(IPHONE_16);
-    await page.goto(BASE_URL + "/", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2500);
     const bodyScrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     if (bodyScrollWidth > IPHONE_16.width) mobileIssues.push("首页存在横向溢出 (scrollWidth=" + bodyScrollWidth + ")");
@@ -78,21 +78,21 @@ test.describe("跨角色通用功能", () => {
     }).catch(() => false);
     if (!asideVisible || !asideInView) mobileIssues.push("移动端侧边栏展开后不可见或未滑入");
 
-    await page.goto(BASE_URL + "/scoring", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/scoring", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "mobile-03-scoring.png"), fullPage: false });
 
-    await page.goto(BASE_URL + "/daily-plan", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/daily-plan", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "mobile-04-daily-plan.png"), fullPage: false });
 
-    await page.goto(BASE_URL + "/scores", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/scores", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "mobile-05-scores.png"), fullPage: false });
 
     // ---------- 3. 主题切换 ----------
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto(BASE_URL + "/", { waitUntil: "networkidle" });
+    await page.goto(BASE_URL + "/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1500);
     const themeBtn = page.getByRole("button", { name: /浅色|深色|light|dark|Light|Dark/i });
     if ((await themeBtn.count()) > 0) {

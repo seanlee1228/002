@@ -26,6 +26,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 
 type StepId = "period" | "timetable" | "assignment" | "mark_outdoor" | "confirm";
 
@@ -89,7 +90,7 @@ export default function AttendanceSetupPage() {
   // 加载配置状态
   const loadSetupStatus = useCallback(async () => {
     try {
-      const res = await fetch("/api/attendance/setup");
+      const res = await fetch(getApiUrl("/api/attendance/setup"));
       if (res.ok) {
         const data = await res.json();
         setSetupStatus(data);
@@ -115,7 +116,7 @@ export default function AttendanceSetupPage() {
       formData.append("file", file);
       formData.append("type", type);
 
-      const res = await fetch("/api/attendance/upload", {
+      const res = await fetch(getApiUrl("/api/attendance/upload"), {
         method: "POST",
         body: formData,
       });
@@ -169,7 +170,7 @@ export default function AttendanceSetupPage() {
 
     setImporting(true);
     try {
-      const res = await fetch("/api/attendance/import", {
+      const res = await fetch(getApiUrl("/api/attendance/import"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

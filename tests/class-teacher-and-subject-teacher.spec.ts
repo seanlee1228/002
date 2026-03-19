@@ -7,7 +7,7 @@ import { test, expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3001";
 const SCREENSHOT_DIR = path.join(process.cwd(), "test-results", "class-subject-teacher-screenshots");
 
 interface PartResult {
@@ -26,10 +26,10 @@ test.describe("CLASS_TEACHER 与 SUBJECT_TEACHER", () => {
 
   test("第一部分 CLASS_TEACHER", async ({ page }) => {
     const results: PartResult[] = [];
-    let classTeacherSidebar: string[] = [];
+    const classTeacherSidebar: string[] = [];
 
     // ========== 第一部分：CLASS_TEACHER ==========
-    await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
     await page.getByPlaceholder(/用户名|Username/).fill("teacher1");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
     await page.getByRole("button", { name: /登\s*录|Sign in/ }).click();
@@ -71,7 +71,7 @@ test.describe("CLASS_TEACHER 与 SUBJECT_TEACHER", () => {
     );
 
     // /scores 仅本班
-    await page.goto(`${BASE_URL}/scores`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/scores`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const scoresOk = (await page.getByText("成绩报表", { exact: false }).count()) > 0;
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "03-class-scores.png"), fullPage: true });
@@ -79,7 +79,7 @@ test.describe("CLASS_TEACHER 与 SUBJECT_TEACHER", () => {
 
     // 权限边界（记录行为：/scoring 可能可读；/classes /users /daily-plan 预期无权限）
     for (const [url, name] of [["/scoring", "日常检查"], ["/classes", "班级管理"], ["/users", "用户管理"], ["/daily-plan", "检查计划"]]) {
-      await page.goto(`${BASE_URL}${url}`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE_URL}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(1800);
       const r = page.url();
       const redirected = !r.includes(url.replace("/", "")) || r === `${BASE_URL}/` || r === BASE_URL + "/";
@@ -107,7 +107,7 @@ test.describe("CLASS_TEACHER 与 SUBJECT_TEACHER", () => {
   test("第二部分 SUBJECT_TEACHER", async ({ page }) => {
     const results: PartResult[] = [];
     const subjectResults: string[] = [];
-    await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
     await page.getByPlaceholder(/用户名|Username/).fill("admin");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
     await page.getByRole("button", { name: /登\s*录|Sign in/ }).click();
@@ -118,7 +118,7 @@ test.describe("CLASS_TEACHER 与 SUBJECT_TEACHER", () => {
       expect(false).toBe(true);
       return;
     }
-    await page.goto(`${BASE_URL}/users`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1200);
     await page.getByRole("button", { name: /新增用户/i }).first().click();
     await page.waitForTimeout(1000);
@@ -143,7 +143,7 @@ test.describe("CLASS_TEACHER 与 SUBJECT_TEACHER", () => {
     await page.locator("aside").getByText("退出登录", { exact: false }).first().click({ force: true }).catch(() => {});
     await page.waitForTimeout(2000);
 
-    await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
     await page.getByPlaceholder(/用户名|Username/).fill("testsubject");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
     await page.getByRole("button", { name: /登\s*录|Sign in/ }).click();

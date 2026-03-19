@@ -56,7 +56,7 @@ export function SidebarNav({ open, onClose }: SidebarNavProps) {
       label: t("nav.dashboard"),
       href: "/",
       icon: LayoutDashboard,
-      roles: ["ADMIN", "GRADE_LEADER", "DUTY_TEACHER", "CLASS_TEACHER", "SUBJECT_TEACHER"],
+      roles: ["ADMIN", "GRADE_LEADER", "CLASS_TEACHER"],
     },
     {
       label: t("nav.dailyPlan"),
@@ -92,7 +92,7 @@ export function SidebarNav({ open, onClose }: SidebarNavProps) {
       label: t("nav.scores"),
       href: "/scores",
       icon: BarChart3,
-      roles: ["ADMIN", "GRADE_LEADER", "CLASS_TEACHER", "SUBJECT_TEACHER"],
+      roles: ["ADMIN", "GRADE_LEADER", "CLASS_TEACHER"],
     },
     {
       label: t("nav.classes"),
@@ -108,7 +108,7 @@ export function SidebarNav({ open, onClose }: SidebarNavProps) {
     },
     {
       label: t("nav.attendanceSystem"),
-      href: `${process.env.NEXT_PUBLIC_ATTENDANCE_URL ?? "http://localhost:3000"}/admin/overview`,
+      href: `${process.env.NEXT_PUBLIC_ATTENDANCE_URL ?? "http://attend.teach.ltd"}/admin/overview`,
       icon: UserCheck,
       roles: ["ADMIN", "GRADE_LEADER"],
       external: true,
@@ -127,9 +127,15 @@ export function SidebarNav({ open, onClose }: SidebarNavProps) {
     },
   ];
 
-  const filteredItems = navItems.filter(
-    (item) => role && item.roles.includes(role)
-  );
+  const filteredItems = navItems.filter((item) => {
+    if (!role) return false;
+    if (item.roles.includes(role)) return true;
+    // 支持 canScore 的班主任复用 DUTY_TEACHER 可见的导航（如评分）
+    if (item.roles.includes("DUTY_TEACHER") && session?.user?.canScore) {
+      return true;
+    }
+    return false;
+  });
 
   return (
     <>

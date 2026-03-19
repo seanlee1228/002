@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { logError, getClientIP } from "@/lib/logger";
+import { getLocale, createTranslator } from "@/lib/server-i18n";
 import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
@@ -10,12 +12,14 @@ import { execSync } from "child_process";
  * 支持类型：database（数据库）、logs（日志）、full（完整备份）
  */
 export async function POST(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
-  if ((session.user as any).role !== "ADMIN") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if ((session.user as { role?: string }).role !== "ADMIN") {
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
 
   try {
@@ -25,7 +29,7 @@ export async function POST(request: Request) {
     if (type === "database") {
       // 备份数据库文件
       const possiblePaths = [
-        path.join(process.cwd(), "prisma", "prisma", "prod.db"),
+        path.join(process.cwd(), "prisma", "prod.db"),
         path.join(process.cwd(), "prisma", "dev.db"),
       ];
       let dbPath: string | null = null;
@@ -77,7 +81,7 @@ export async function POST(request: Request) {
       const filesToBackup: string[] = [];
 
       // 数据库文件
-      const dbRelPaths = ["prisma/prisma/prod.db", "prisma/dev.db"];
+      const dbRelPaths = ["prisma/prod.db", "prisma/dev.db"];
       for (const rel of dbRelPaths) {
         if (fs.existsSync(path.join(cwd, rel))) {
           filesToBackup.push(rel);
@@ -124,7 +128,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: "Invalid backup type" }, { status: 400 });
   } catch (error) {
-    console.error("[backup] Error:", error);
+    logError("server-monitor backup", session?.user ?? null, error, getClientIP(request));
     return NextResponse.json({ error: "Backup failed" }, { status: 500 });
   }
 }

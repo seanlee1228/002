@@ -46,6 +46,7 @@ import zhApi from "../../messages/zh/api.json";
 import zhCheckItems from "../../messages/zh/checkItems.json";
 import zhServerMonitor from "../../messages/zh/serverMonitor.json";
 import zhAttendance from "../../messages/zh/attendance.json";
+import zhSelectGrade from "../../messages/zh/selectGrade.json";
 
 import enNav from "../../messages/en/nav.json";
 import enCommon from "../../messages/en/common.json";
@@ -66,6 +67,7 @@ import enApi from "../../messages/en/api.json";
 import enCheckItems from "../../messages/en/checkItems.json";
 import enServerMonitor from "../../messages/en/serverMonitor.json";
 import enAttendance from "../../messages/en/attendance.json";
+import enSelectGrade from "../../messages/en/selectGrade.json";
 
 const zhMessages = {
   nav: zhNav,
@@ -87,6 +89,7 @@ const zhMessages = {
   checkItems: zhCheckItems,
   serverMonitor: zhServerMonitor,
   attendance: zhAttendance,
+  selectGrade: zhSelectGrade,
 };
 
 const enMessages = {
@@ -109,6 +112,7 @@ const enMessages = {
   checkItems: enCheckItems,
   serverMonitor: enServerMonitor,
   attendance: enAttendance,
+  selectGrade: enSelectGrade,
 };
 
 const messagesMap: Record<Locale, typeof zhMessages> = {
@@ -132,6 +136,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const initial = getInitialLocale();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 挂载时从 cookie 同步 locale
     setLocaleState(initial);
     document.cookie = `locale=${initial};path=/;max-age=31536000`;
     setMounted(true);

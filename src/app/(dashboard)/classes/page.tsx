@@ -18,6 +18,7 @@ import {
 import { Plus, Pencil, Trash2, Loader2, School } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ListPageSkeleton } from "@/components/skeletons";
+import { getApiUrl } from "@/lib/api-url";
 
 interface ClassItem {
   id: string;
@@ -58,7 +59,7 @@ export default function ClassesPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch("/api/classes");
+        const res = await fetch(getApiUrl("/api/classes"));
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || tc("loadFailed"));
@@ -149,7 +150,7 @@ export default function ClassesPage() {
     if (!deleteTarget) return;
     setDeleteLoading(true);
     try {
-      const res = await fetch(`/api/classes/${deleteTarget.id}`, { method: "DELETE" });
+      const res = await fetch(getApiUrl(`/api/classes/${deleteTarget.id}`), { method: "DELETE" });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || tc("deleteFailed"));

@@ -14,6 +14,7 @@ import {
 } from "@heroui/react";
 import { CalendarRange, BookOpen } from "lucide-react";
 import type { WeekOption, WeeklyClassSummary } from "../_lib/types";
+import { getApiUrl } from "@/lib/api-url";
 import { ClassScoreCard } from "./class-score-card";
 
 export function WeeklySummary() {
@@ -30,7 +31,7 @@ export function WeeklySummary() {
   useEffect(() => {
     async function loadWeeks() {
       try {
-        const res = await fetch("/api/scores/weekly-summary");
+        const res = await fetch(getApiUrl("/api/scores/weekly-summary"));
         if (!res.ok) return;
         const data = await res.json();
         setWeeks(data.weeks ?? []);
@@ -48,11 +49,12 @@ export function WeeklySummary() {
   // 选中周变化时加载该周班级数据
   useEffect(() => {
     if (!selectedWeek) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- selectedWeek 变化时加载班级列表
     setLoadingClasses(true);
     setClasses([]);
     async function loadClasses() {
       try {
-        const res = await fetch(`/api/scores/weekly-summary?week=${selectedWeek}`);
+        const res = await fetch(getApiUrl(`/api/scores/weekly-summary?week=${selectedWeek}`));
         if (!res.ok) return;
         const data = await res.json();
         setClasses(data.classes ?? []);

@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 import { useLocale } from "@/components/locale-provider";
 import {
   Button,
@@ -59,6 +60,7 @@ import { PageSkeleton } from "@/components/skeletons";
 export default function ScoringPage() {
   const t = useTranslations("scoring");
   const tc = useTranslations("common");
+  const tn = useTranslations("nav");
   const ti = useTranslations("checkItems");
   const itemTitle = (item: { code?: string | null; title: string }) =>
     item.code && CHECK_CODES.includes(item.code) ? ti(item.code) : item.title;
@@ -78,17 +80,6 @@ export default function ScoringPage() {
   const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [touchedItems, setTouchedItems] = useState<Set<string>>(new Set());
 
-  // UI state
-  const [itemsCollapsed, setItemsCollapsed] = useState(true);
-
-  // 从 localStorage 读取折叠状态（避免 SSR hydration mismatch）
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(ITEMS_COLLAPSED_KEY);
-      if (saved !== null) setItemsCollapsed(saved === "true");
-    } catch { /* ignore */ }
-  }, []);
-
   // Quick pass modal state
   const quickPassModal = useDisclosure();
   const [quickPassClass, setQuickPassClass] = useState<ClassData | null>(null);
@@ -106,7 +97,7 @@ export default function ScoringPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/scoring");
+      const res = await fetch(getApiUrl("/api/scoring"));
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || tc("loadFailed"));
@@ -242,7 +233,7 @@ export default function ScoringPage() {
   // ==================== Submission ====================
 
   const doSubmit = async (method: "item_by_item" | "quick_pass", targetClass: ClassData, recordInputs: Array<{ checkItemId: string; passed: boolean; severity?: string; comment?: string }>) => {
-    const res = await fetch("/api/scoring", {
+    const res = await fetch(getApiUrl("/api/scoring"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ classId: targetClass.id, records: recordInputs, method }),
@@ -273,6 +264,12 @@ export default function ScoringPage() {
     setSubmitting(true);
     try {
       await doSubmit("item_by_item", selectedClass, recordInputs);
+      // 保存后自动锁定
+      await fetch(getApiUrl("/api/scoring/lock"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ classId: selectedClass.id }),
+      }).catch(() => {});
       showAlert("success", t("recordSaved"));
       const newData = await fetchData();
       if (newData) {
@@ -327,6 +324,11 @@ export default function ScoringPage() {
         passed: true,
       }));
       await doSubmit("quick_pass", quickPassClass, recordInputs);
+      await fetch(getApiUrl("/api/scoring/lock"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ classId: quickPassClass.id }),
+      }).catch(() => {});
       showAlert("success", t("recordSaved"));
       quickPassModal.onClose();
       setQuickPassClass(null);
@@ -419,12 +421,19 @@ export default function ScoringPage() {
   // 重点关注折叠状态
   const [focusCollapsed, setFocusCollapsed] = useState(false);
 
-  // Items collapsed toggle
-  const toggleItemsCollapsed = () => {
-    const next = !itemsCollapsed;
-    setItemsCollapsed(next);
-    try { localStorage.setItem(ITEMS_COLLAPSED_KEY, String(next)); } catch { /* ignore */ }
-  };
+  const itemProfileByCode = useMemo(() => {
+    const map = new Map<string, { failRate30d: number; failRateToday: number; level: "normal" | "lenient" | "strict" }>();
+    if (!data?.itemProfiles) return map;
+    for (const profile of data.itemProfiles) {
+      if (!profile.code) continue;
+      map.set(profile.code, {
+        failRate30d: profile.failRate30d,
+        failRateToday: profile.failRateToday,
+        level: profile.level,
+      });
+    }
+    return map;
+  }, [data?.itemProfiles]);
 
   // In-form progress: count touched items
   const touchedCount = selectedClass ? selectedClass.items.filter((item) => {
@@ -516,46 +525,44 @@ export default function ScoringPage() {
           {data.checkItems.length > 0 && (
             <Card className="bg-v-card border border-v-border">
               <CardBody className="p-4">
-                <button
-                  onClick={toggleItemsCollapsed}
-                  className="flex items-center justify-between w-full text-left"
-                >
-                  <h2 className="font-semibold text-v-text1">{t("todayItems")}</h2>
-                  {itemsCollapsed ? <ChevronDown className="h-4 w-4 text-v-text3" /> : <ChevronUp className="h-4 w-4 text-v-text3" />}
-                </button>
-                {!itemsCollapsed && (
-                  <div className="mt-3">
-                    <div className="flex flex-wrap gap-2">
-                      {data.checkItems.map((item) => (
-                        <Chip
-                          key={item.id}
-                          variant="flat"
-                          size="sm"
-                          classNames={{
-                            base: "bg-v-hover",
-                            content: "text-v-text2 text-xs",
-                          }}
-                        >
-                          <span className="font-mono text-v-text3 mr-1">{item.code ?? ti("dynamic")}</span>
-                          {itemTitle(item)}
-                        </Chip>
-                      ))}
-                    </div>
-                    {data.checkItems.some((item) => itemDesc(item)) && (
-                      <div className="mt-3 pt-3 border-t border-v-border space-y-1.5">
-                        {data.checkItems.map((item) => {
-                          const desc = itemDesc(item);
-                          return desc ? (
-                            <p key={item.id} className="text-xs text-v-text3">
-                              <span className="font-mono text-v-text4 mr-1.5">{item.code ?? ti("dynamic")}</span>
-                              {desc}
-                            </p>
-                          ) : null;
-                        })}
-                      </div>
-                    )}
+                <h2 className="font-semibold text-v-text1">{t("todayItems")}</h2>
+                <div className="mt-3">
+                  <div className="flex flex-wrap gap-2">
+                    {data.checkItems.map((item) => (
+                      <Chip
+                        key={item.id}
+                        variant="flat"
+                        size="sm"
+                        classNames={{
+                          base: "bg-v-hover",
+                          content: "text-v-text2 text-xs",
+                        }}
+                      >
+                        <span className="font-mono text-v-text3 mr-1">{item.code ?? ti("dynamic")}</span>
+                        {itemTitle(item)}
+                      </Chip>
+                    ))}
                   </div>
-                )}
+                  {data.checkItems.some((item) => itemDesc(item)) && (
+                    <div className="mt-3 pt-3 border-t border-v-border space-y-1.5">
+                      {data.checkItems.map((item) => {
+                        const desc = itemDesc(item);
+                        const profile = item.code ? itemProfileByCode.get(item.code) : undefined;
+                        return desc ? (
+                          <p key={item.id} className="text-xs text-v-text3">
+                            <span className="font-mono text-v-text4 mr-1.5">{item.code ?? ti("dynamic")}</span>
+                            {desc}
+                            {profile && profile.level === "lenient" && (
+                              <span className="ml-2 text-[11px] text-amber-400">
+                                {t("profileHintLenientShort", { rate: profile.failRate30d })}
+                              </span>
+                            )}
+                          </p>
+                        ) : null;
+                      })}
+                    </div>
+                  )}
+                </div>
               </CardBody>
             </Card>
           )}
@@ -700,6 +707,17 @@ export default function ScoringPage() {
                                   </span>
                                 )}
                               </div>
+                              {complete && (() => {
+                                const firstScored = cls.items.find((i) => i.record?.scoredByName);
+                                const rec = firstScored?.record;
+                                if (!rec?.scoredByName) return null;
+                                const timeStr = rec.updatedAt ? new Date(rec.updatedAt).toLocaleTimeString(locale === "zh" ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit" }) : "";
+                                return (
+                                  <p className="text-[10px] text-v-text4 mt-1 truncate">
+                                    {rec.scoredByName}{timeStr ? ` · ${timeStr}` : ""}
+                                  </p>
+                                );
+                              })()}
                             </CardBody>
                           </Card>
                         );
@@ -760,12 +778,16 @@ export default function ScoringPage() {
                           const existingScorerRole = rec?.scoredByRole;
                           const existingAuthority = existingScorerRole ? getScoringAuthority(existingScorerRole) : -1;
                           const isLockedByHigher = rec != null && existingAuthority > myAuthority && rec.scoredByName !== session?.user?.name;
+                          const isLocked = rec?.lockedAt != null;
+                          const isLockedBySelf = isLocked && rec?.lockedById === session?.user?.id;
+                          const isLockedByOther = isLocked && !isLockedBySelf;
+                          const isReadOnly = isLockedByHigher || (isLockedByOther && myAuthority <= existingAuthority);
                           const hasReview = rec?.reviewAction != null;
 
                           return (
                             <div
                               key={item.id}
-                              className={`rounded-xl border bg-v-card p-4 space-y-3 ${isLockedByHigher ? "border-amber-500/40 opacity-80" : "border-v-border"}`}
+                              className={`rounded-xl border bg-v-card p-4 space-y-3 ${isReadOnly ? "border-amber-500/40 opacity-80" : isLockedBySelf ? "border-emerald-500/40" : "border-v-border"}`}
                             >
                               <div className="flex flex-col sm:flex-row sm:items-start gap-3">
                                 <div className="flex-1 min-w-0">
@@ -781,7 +803,17 @@ export default function ScoringPage() {
                                       {item.code ?? "—"}
                                     </Chip>
                                     <span className="font-semibold text-v-text1">{itemTitle(item)}</span>
-                                    {isLockedByHigher && (
+                                    {isLockedByOther && (
+                                      <Chip size="sm" variant="flat" startContent={<Lock className="h-3 w-3" />} classNames={{ base: "bg-amber-500/15", content: "text-amber-500 text-xs" }}>
+                                        {t("lockedByOther", { name: rec?.lockedByName ?? "" })}
+                                      </Chip>
+                                    )}
+                                    {isLockedBySelf && (
+                                      <Chip size="sm" variant="flat" startContent={<Lock className="h-3 w-3" />} classNames={{ base: "bg-emerald-500/15", content: "text-emerald-500 text-xs" }}>
+                                        {t("lockedBySelf")}
+                                      </Chip>
+                                    )}
+                                    {isLockedByHigher && !isLocked && (
                                       <Chip size="sm" variant="flat" startContent={<Lock className="h-3 w-3" />} classNames={{ base: "bg-amber-500/15", content: "text-amber-500 text-xs" }}>
                                         {t("lockedByHigher")}
                                       </Chip>
@@ -798,7 +830,7 @@ export default function ScoringPage() {
                                   {/* 审计信息：评分来源 */}
                                   {rec?.scoredByName && (
                                     <p className="text-xs text-v-text4 mt-1">
-                                      {t("scoredByInfo", { name: rec.scoredByName, role: tc(`nav.roles.${rec.scoredByRole ?? "DUTY_TEACHER"}`) })}
+                                      {t("scoredByInfo", { name: rec.scoredByName, role: tn(`roles.${rec.scoredByRole ?? "DUTY_TEACHER"}`) })}
                                       {hasReview && rec.reviewedByName && (
                                         <span className="ml-2">
                                           {t("reviewedByInfo", { name: rec.reviewedByName })}
@@ -810,28 +842,28 @@ export default function ScoringPage() {
                                 <div className="grid grid-cols-2 gap-2 shrink-0">
                                   <button
                                     type="button"
-                                    disabled={isLockedByHigher}
+                                    disabled={isReadOnly}
                                     className={`flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all min-h-[44px] ${
-                                      isLockedByHigher ? "opacity-50 cursor-not-allowed border-v-border bg-v-input text-v-text4" :
+                                      isReadOnly ? "opacity-50 cursor-not-allowed border-v-border bg-v-input text-v-text4" :
                                       passed
                                         ? "border-emerald-500 bg-emerald-500/15 text-emerald-400"
                                         : "border-v-border bg-v-input text-v-text3 hover:border-v-border-input"
                                     }`}
-                                    onClick={() => !isLockedByHigher && handlePassChange(item.id, true)}
+                                    onClick={() => !isReadOnly && handlePassChange(item.id, true)}
                                   >
                                     <Check className="h-4 w-4" />
                                     {t("pass")}
                                   </button>
                                   <button
                                     type="button"
-                                    disabled={isLockedByHigher}
+                                    disabled={isReadOnly}
                                     className={`flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all min-h-[44px] ${
-                                      isLockedByHigher ? "opacity-50 cursor-not-allowed border-v-border bg-v-input text-v-text4" :
+                                      isReadOnly ? "opacity-50 cursor-not-allowed border-v-border bg-v-input text-v-text4" :
                                       !passed
                                         ? "border-red-500 bg-red-500/15 text-red-400"
                                         : "border-v-border bg-v-input text-v-text3 hover:border-v-border-input"
                                     }`}
-                                    onClick={() => !isLockedByHigher && handlePassChange(item.id, false)}
+                                    onClick={() => !isReadOnly && handlePassChange(item.id, false)}
                                   >
                                     <X className="h-4 w-4" />
                                     {t("fail")}

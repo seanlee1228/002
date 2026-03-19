@@ -19,7 +19,8 @@
 |------|------|----------|---|
 | 迁移 | `prisma/migrations` | build 时 migrate deploy 无报错 | |
 | 数据库 | SQLite | 无 dev.db-journal 残留锁库 | |
-| E2E | `npx playwright test`（dev 已起） | 全部 spec 通过 | |
+| E2E | `npx playwright test`（dev 已起） | 全部 spec 通过 |
+| 全模块冒烟 | 可选 `npm run test:stability:loop`（先起 dev） | lint→build→健康→playwright 全过；报错见 test-results/stability-errors.ndjson | |
 
 ---
 
@@ -40,7 +41,7 @@
 | 步骤 | 内容 | 通过标准 | □ |
 |------|------|----------|---|
 | 环境 | Node ≥20、npm ≥10 | 与 README 一致 | |
-| 启动 | `npm run dev` | 编译完成，http://localhost:3000 可访问 | |
+| 启动 | `npm run dev` | 编译完成，http://localhost:3001 可访问 | |
 | 冒烟 | 登录后侧栏各菜单 | 无白屏、无控制台红错、无接口 500 | |
 | Git | `git status` | 计划上线改动已提交或明确故意不提交项 | |
 | 依赖 | package.json / lock | 一致；可选 npm audit 无高危 | |

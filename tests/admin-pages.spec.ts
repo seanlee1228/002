@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3001";
 const SCREENSHOT_DIR = path.join(process.cwd(), "test-results", "admin-pages-screenshots");
 
 interface PageResult {
@@ -29,7 +29,7 @@ test.describe("ADMIN 各功能页面", () => {
     const results: PageResult[] = [];
 
     // 登录
-    await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
     await page.getByPlaceholder(/用户名|Username/).fill("admin");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
     await page.getByRole("button", { name: /登\s*录|Sign in/ }).click();
@@ -50,7 +50,8 @@ test.describe("ADMIN 各功能页面", () => {
     }
 
     // ---------- 1. 检查计划 ----------
-    await page.goto(`${BASE_URL}/daily-plan`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/daily-plan`, { waitUntil: "domcontentloaded" });
+    await page.locator("main").waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(2000);
     const dailyPlanChecks: { name: string; ok: boolean; detail?: string }[] = [];
     const tab1 = await page.getByText("学期排期", { exact: false }).count() > 0;
@@ -73,7 +74,8 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 2. 检查项管理 ----------
-    await page.goto(`${BASE_URL}/inspection`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/inspection`, { waitUntil: "domcontentloaded" });
+    await page.locator("main").waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(2000);
     const inspFixed = (await page.getByText("固定检查项", { exact: false }).count()) > 0;
     const inspSwitch = (await page.getByRole("switch").count()) > 0;
@@ -93,7 +95,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 3. 日常检查 ----------
-    await page.goto(`${BASE_URL}/scoring`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/scoring`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const scoringToday = (await page.getByText("今日检查", { exact: false }).count()) > 0 || (await page.getByText("今日检查项目", { exact: false }).count()) > 0;
     const scoringClass = (await page.getByText("选择班级", { exact: false }).count()) > 0 || (await page.getByText("年级", { exact: false }).count()) > 0;
@@ -113,7 +115,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 4. 周评 ----------
-    await page.goto(`${BASE_URL}/weekly-review`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/weekly-review`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const wrWeek = (await page.getByText("本周", { exact: false }).count()) > 0 || (await page.getByText("上周", { exact: false }).count()) > 0;
     const wrClass = (await page.getByText("选择班级", { exact: false }).count()) > 0 || (await page.getByText("周评", { exact: false }).count()) > 0;
@@ -133,7 +135,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 5. 成绩报表 ----------
-    await page.goto(`${BASE_URL}/scores`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/scores`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const scoresTable = (await page.getByText("成绩报表", { exact: false }).count()) > 0;
     const scoresFilter = (await page.getByText("本周", { exact: false }).count()) > 0 || (await page.getByText("本月", { exact: false }).count()) > 0 || (await page.getByRole("combobox").count()) > 0;
@@ -153,7 +155,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 6. 班级管理 ----------
-    await page.goto(`${BASE_URL}/classes`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/classes`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const classesList = (await page.getByText("班级管理", { exact: false }).count()) > 0;
     const classesNew = (await page.getByRole("button", { name: /新增|创建|添加/ }).count()) > 0 || (await page.getByText("新增班级", { exact: false }).count()) > 0;
@@ -173,7 +175,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 7. 用户管理 ----------
-    await page.goto(`${BASE_URL}/users`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const usersList = (await page.getByText("用户管理", { exact: false }).count()) > 0;
     const usersNew = (await page.getByRole("button", { name: /新增|创建|添加/ }).count()) > 0 || (await page.getByText("新增用户", { exact: false }).count()) > 0;
@@ -195,7 +197,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 8. AI 面板 ----------
-    await page.goto(`${BASE_URL}/ai-panel`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/ai-panel`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const aiApi = (await page.getByText("已配置", { exact: false }).count()) > 0 || (await page.getByText("未配置", { exact: false }).count()) > 0 || (await page.getByText("API", { exact: false }).count()) > 0;
     const aiModules = (await page.getByText("系统模组", { exact: false }).count()) > 0 || (await page.getByText("模组", { exact: false }).count()) > 0;
@@ -215,7 +217,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 9. 服务器监控 ----------
-    await page.goto(`${BASE_URL}/server-monitor`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/server-monitor`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const smCpu = (await page.getByText("CPU", { exact: false }).count()) > 0;
     const smMem = (await page.getByText("内存", { exact: false }).count()) > 0;
@@ -235,7 +237,7 @@ test.describe("ADMIN 各功能页面", () => {
     });
 
     // ---------- 10. 检查记录（ADMIN 无权限，应被重定向）----------
-    await page.goto(`${BASE_URL}/duty-history`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/duty-history`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2500);
     const finalUrl = page.url();
     const redirectedAway = !finalUrl.includes("/duty-history") || finalUrl === `${BASE_URL}/` || finalUrl === `${BASE_URL}`;

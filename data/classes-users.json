@@ -1,0 +1,1949 @@
+{
+  "exportedAt": "2026-03-05T10:05:20.868Z",
+  "classes": [
+    {
+      "id": "cmlvs5wp600013gnjb3k8r1wq",
+      "name": "101",
+      "grade": 1,
+      "section": 1
+    },
+    {
+      "id": "cmlvs5wp700023gnjfx5nnkmm",
+      "name": "102",
+      "grade": 1,
+      "section": 2
+    },
+    {
+      "id": "cmlvs5wp800033gnj5hyh4c99",
+      "name": "103",
+      "grade": 1,
+      "section": 3
+    },
+    {
+      "id": "cmlvs5wp800043gnj43jowbyb",
+      "name": "104",
+      "grade": 1,
+      "section": 4
+    },
+    {
+      "id": "cmlvs5wp800053gnjwyajlb1z",
+      "name": "105",
+      "grade": 1,
+      "section": 5
+    },
+    {
+      "id": "cmlvs5wp900063gnju57r0k25",
+      "name": "201",
+      "grade": 2,
+      "section": 1
+    },
+    {
+      "id": "cmlvs5wp900073gnj9tnzushj",
+      "name": "202",
+      "grade": 2,
+      "section": 2
+    },
+    {
+      "id": "cmlvs5wpa00083gnjamgdxc2m",
+      "name": "203",
+      "grade": 2,
+      "section": 3
+    },
+    {
+      "id": "cmlvs5wpa00093gnjdvqz8vlr",
+      "name": "204",
+      "grade": 2,
+      "section": 4
+    },
+    {
+      "id": "cmlvs5wpa000a3gnja06pe5sc",
+      "name": "205",
+      "grade": 2,
+      "section": 5
+    },
+    {
+      "id": "cmlvs5wpb000b3gnjgpcidx8y",
+      "name": "206",
+      "grade": 2,
+      "section": 6
+    },
+    {
+      "id": "cmlvs5wpb000c3gnjwg3qczeq",
+      "name": "301",
+      "grade": 3,
+      "section": 1
+    },
+    {
+      "id": "cmlvs5wpc000d3gnj4v42tpzd",
+      "name": "302",
+      "grade": 3,
+      "section": 2
+    },
+    {
+      "id": "cmlvs5wpc000e3gnjfec17h8s",
+      "name": "303",
+      "grade": 3,
+      "section": 3
+    },
+    {
+      "id": "cmlvs5wpc000f3gnjx89p922t",
+      "name": "304",
+      "grade": 3,
+      "section": 4
+    },
+    {
+      "id": "cmlvs5wpd000g3gnjlvu743ep",
+      "name": "305",
+      "grade": 3,
+      "section": 5
+    },
+    {
+      "id": "cmlvs5wpd000h3gnjmk8pnvc2",
+      "name": "306",
+      "grade": 3,
+      "section": 6
+    },
+    {
+      "id": "cmlvs5wpe000i3gnjj24f48xj",
+      "name": "401",
+      "grade": 4,
+      "section": 1
+    },
+    {
+      "id": "cmlvs5wpf000j3gnjw8xosprc",
+      "name": "402",
+      "grade": 4,
+      "section": 2
+    },
+    {
+      "id": "cmlvs5wpf000k3gnjr2giinsq",
+      "name": "403",
+      "grade": 4,
+      "section": 3
+    },
+    {
+      "id": "cmlvs5wpf000l3gnjvlofg202",
+      "name": "404",
+      "grade": 4,
+      "section": 4
+    },
+    {
+      "id": "cmlvs5wpg000m3gnjujiil6xw",
+      "name": "409",
+      "grade": 4,
+      "section": 9
+    },
+    {
+      "id": "cmlvs5wpg000n3gnjy00csa82",
+      "name": "410",
+      "grade": 4,
+      "section": 10
+    },
+    {
+      "id": "cmlvs5wpg000o3gnjvec3da7j",
+      "name": "501",
+      "grade": 5,
+      "section": 1
+    },
+    {
+      "id": "cmlvs5wph000p3gnj31ny99zd",
+      "name": "502",
+      "grade": 5,
+      "section": 2
+    },
+    {
+      "id": "cmlvs5wph000q3gnjz8f8slf7",
+      "name": "503",
+      "grade": 5,
+      "section": 3
+    },
+    {
+      "id": "cmlvs5wpi000r3gnjen6rbjde",
+      "name": "504",
+      "grade": 5,
+      "section": 4
+    },
+    {
+      "id": "cmlvs5wpi000s3gnj9727x53f",
+      "name": "509",
+      "grade": 5,
+      "section": 9
+    },
+    {
+      "id": "cmlvs5wpn000t3gnjumv4ufsi",
+      "name": "510",
+      "grade": 5,
+      "section": 10
+    },
+    {
+      "id": "cmlvs5wpo000u3gnjr1ys0lfu",
+      "name": "307",
+      "grade": 6,
+      "section": 1
+    },
+    {
+      "id": "cmlvs5wpp000v3gnjukp5kkf7",
+      "name": "308",
+      "grade": 6,
+      "section": 2
+    },
+    {
+      "id": "cmlvs5wpq000w3gnjb1pqiwhl",
+      "name": "405",
+      "grade": 6,
+      "section": 3
+    },
+    {
+      "id": "cmlvs5wpr000x3gnjhgyub8bc",
+      "name": "406",
+      "grade": 6,
+      "section": 4
+    },
+    {
+      "id": "cmlvs5wps000y3gnjirswd1qb",
+      "name": "407",
+      "grade": 6,
+      "section": 5
+    },
+    {
+      "id": "cmlvs5wpt000z3gnjua4qlbqf",
+      "name": "408",
+      "grade": 6,
+      "section": 6
+    },
+    {
+      "id": "cmlvs5wpv00103gnjri4r2kv5",
+      "name": "505",
+      "grade": 6,
+      "section": 7
+    },
+    {
+      "id": "cmlvs5wpx00113gnje22s55yg",
+      "name": "506",
+      "grade": 6,
+      "section": 8
+    },
+    {
+      "id": "cmlvs5wpy00123gnj175wcoxz",
+      "name": "507",
+      "grade": 6,
+      "section": 9
+    },
+    {
+      "id": "cmlvs5wpy00133gnj6puo2eui",
+      "name": "508",
+      "grade": 6,
+      "section": 10
+    }
+  ],
+  "users": [
+    {
+      "id": "cmlvs5wrq00143gnjhhjd8m49",
+      "name": "系统管理员",
+      "username": "admin",
+      "password": "$2b$10$sxZoqUuZ4WoGoGWIV61Vre5XavrB5oNQIUwQzv8/Vcab3l/y5/qiy",
+      "role": "ADMIN",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62co500005bz6cvkchpdqu",
+      "name": "Alwyn Barnard",
+      "username": "alwyn barnard",
+      "password": "$2b$10$My7idB571L2cEQhNvolK/ew1ZZ7FBBhA1Ifd46DJeguNbj7JWk50y",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62co7t0007bz6cjwzg3z4m",
+      "name": "Amerah Egab",
+      "username": "amerah egab",
+      "password": "$2b$10$0EXrXj38BrHhfh36wuGGnOJF.v1APWo7tNmys/ichmF76c8ay6Dy.",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62coak0009bz6cbbq8ry8n",
+      "name": "Annica",
+      "username": "annica",
+      "password": "$2b$10$QVi/nHXbrHIRmmvbtd7O8.OeOVgpqDn3A1sBn1VHeThoy4Xt.HmpK",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62codd000bbz6cas26hgdh",
+      "name": "Bradley Carl Aldrich",
+      "username": "bradley carl aldrich",
+      "password": "$2b$10$6nsGI9cCW94ZbmyOs/PRJuvexxgs1/VFzWIri1UsdHVowmgqSmDJ.",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cog6000dbz6cy9uz4ltl",
+      "name": "Bryan",
+      "username": "bryan",
+      "password": "$2b$10$uldTreQ8jAOQyPKlejvWUOaFedRpyLbm5YSXfGP1oJipP6hWcZeFW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62coiy000fbz6c8jey9woo",
+      "name": "Brynn Stevens",
+      "username": "brynn stevens",
+      "password": "$2b$10$FgZ/ioR8nwfFMuXjM1nZ0ei0QrdxqeoQkx57L/KYHa0Kh8kSoR6qS",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62colq000hbz6c8thusvoy",
+      "name": "曹珺",
+      "username": "caojun",
+      "password": "$2b$10$fQ4QR.eMnmoj1FknI3hFd.DasHwVrEh4ndeBT4fiFv7JUf0daV3q.",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cooi000jbz6cgo96h7l9",
+      "name": "曹小燕",
+      "username": "caoxiaoyan",
+      "password": "$2b$10$qh3OO/KR9RU.SBW3wb.rquYL7v3xtUCW6dC87sOepjjAs.CLLBgQW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 2,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cora000lbz6ckmvgnb2u",
+      "name": "Chantal Egan",
+      "username": "chantal egan",
+      "password": "$2b$10$o/1jmejHzPBqEDZYibcrIuIep6vI6sN2N29xSijV7EDHhL69Iwy9.",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpx3001fbz6cm0od4hbe",
+      "name": "陈凤飞",
+      "username": "chenfengfei",
+      "password": "$2b$10$H3.HYP3mfbgnHbU2OZyaoex1ISliCarGQQTGB1K5ziyOqgF8zGRfu",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp800033gnj5hyh4c99",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 1,
+        "section": 3
+      }
+    },
+    {
+      "id": "cmm62cy4b0079bz6c4ydfcq9w",
+      "name": "程皖",
+      "username": "chengwan",
+      "password": "$2b$10$jEi1gDggnPR58lo5ypeyZ.508YQuZns1VHhjYF8Uak7QrqnHf7pYu",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpi000r3gnjen6rbjde",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 5,
+        "section": 4
+      }
+    },
+    {
+      "id": "cmm62cozq000rbz6c7hr9rsnc",
+      "name": "陈婷",
+      "username": "chenting",
+      "password": "$2b$10$ijzXGZNXtfBcb4Lyvu36q.7TFSZh0hxWYKN5MJdQb6DKkbc33j546",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cp2j000tbz6ct6g3knu3",
+      "name": "陈志文",
+      "username": "chenzhiwen",
+      "password": "$2b$10$WMlq0qr9nTToVEtMqj56gOPjlnDPvKKL4VHc2yNeVbgHl2Km7/1BG",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cp5b000vbz6cvytnlin3",
+      "name": "Chriseide Davids",
+      "username": "chriseide davids",
+      "password": "$2b$10$CkeqKvaPG/HFd/M4qBIP3.cf/Jfv1VImFpa2u/jLsD6YYL/j7Xmnq",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cp83000xbz6c2lm0n3ti",
+      "name": "崔霞",
+      "username": "cuixia",
+      "password": "$2b$10$vr5OLT7E3b6JcpkOT9CtL.x05Lsa4QLJvn.MCMmMx6QbmRx4DgdBy",
+      "role": "GRADE_LEADER",
+      "classId": null,
+      "managedGrade": 3,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpav000zbz6cd5873bhh",
+      "name": "崔秀花",
+      "username": "cuixiuhua",
+      "password": "$2b$10$ypAsn294o0HTM9bZ0h31eeBFcuYK5RJ1vsQT7BLW0tgl5kjrOfjKq",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpdn0011bz6cfmblioq1",
+      "name": "Daniel Moriano",
+      "username": "daniel moriano",
+      "password": "$2b$10$fvTJ2Ui2v1rxFDRASeayWOv9u419jbhfqTqg4tCn6yDS7T3FT.nMu",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpgg0013bz6ceyn6dzl4",
+      "name": "Dominic Ross Tyson",
+      "username": "dominic ross tyson",
+      "password": "$2b$10$q/WwWXLoqL.NM6KdcH97GOG7cMXo4OmzIpZTsCXtsQzeO4VSC5DM.",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpj90015bz6c2t3bknwz",
+      "name": "Donald Anthony Hines",
+      "username": "donald anthony hines",
+      "password": "$2b$10$d7Xl/3UO2yVVNYEPnoBbxeJU1/EPtz2vFyHTK3rflr8.WjJ/NGEkC",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpm00017bz6cqkxocln7",
+      "name": "董文华",
+      "username": "dongwenhua",
+      "password": "$2b$10$Rar8jqAajFdBni0J9sylceVC4kZ0V/lzaTCZqaPsnSaTrSfI5ymsO",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpos0019bz6cdt8yeb5b",
+      "name": "董文跃",
+      "username": "dongwenyue",
+      "password": "$2b$10$a.JG1Blot3DaCNsIJPo0IujWkSGh7L605P5fiyQI2HZqErqlUFZde",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cprk001bbz6cpdjp4za4",
+      "name": "杜合新",
+      "username": "duhexin",
+      "password": "$2b$10$ubT.a2QgxzUhGFZHkbJqzuwRkJ1983OBEuqXexGu5HWmHcNzBN1Va",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cpuc001dbz6c4sc16qpx",
+      "name": "English - Ms. Vee",
+      "username": "english - ms. vee",
+      "password": "$2b$10$iwYsZNDv4k2d1Ra8ZgEG.uw351jd74xhVtcYu7XplEXZ95pi0jvGS",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cowu000pbz6cza6mb42z",
+      "name": "方艳",
+      "username": "fangyan",
+      "password": "$2b$10$2Zevs1nj/dFBBcFC11Cjguzd371mN0i1MwhSxWaaxwr0ZhUjyaxiq",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp700023gnjfx5nnkmm",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 1,
+        "section": 2
+      }
+    },
+    {
+      "id": "cmm62cpzv001hbz6cuwhvlmu7",
+      "name": "冯莹莹",
+      "username": "fengyingying",
+      "password": "$2b$10$TY4e3akFsduN0tIelA2Z4e2sD/SkwfuT1uk98ChuMklQCo5ijCPx2",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cx39006jbz6chtgcx9bv",
+      "name": "付丽娟",
+      "username": "fulijuan",
+      "password": "$2b$10$YlkY6ZpthbyVMIppamsejOBV0S8Yz/uAR/U6DYdHQ.XLK3XzrbjR2",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cxen006rbz6c6ksilxc2",
+      "name": "甘婧谦",
+      "username": "ganjingqian",
+      "password": "$2b$10$JxJnCEqVYSnVL403gnQyGuLD1yKzO4qClJbHI2dnDS1NzxVlG9jKy",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpg000o3gnjvec3da7j",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 5,
+        "section": 1
+      }
+    },
+    {
+      "id": "cmm62cq5e001lbz6c8fyxdxqv",
+      "name": "Gerben De Koker",
+      "username": "gerben de koker",
+      "password": "$2b$10$ZP0VthyPigvdh7bMEPU2ieenUbFG20wZzaXfv59YBJEVioy4zuqVC",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cq86001nbz6cufjtgv31",
+      "name": "龚德勋",
+      "username": "gongdexun",
+      "password": "$2b$10$2k2fdqPjE6tDzh.wHUBNN.jEUldWCKfamUH17SqpPkejKeGKYwbNW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cxbm006pbz6ccsrkavf2",
+      "name": "贡鸣",
+      "username": "gongming",
+      "password": "$2b$10$J30pGo5W3xoAePLps4uXPueuO7Rq4kElDntk2Ecp9MzpykrpwnQg.",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpg000n3gnjy00csa82",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 4,
+        "section": 10
+      }
+    },
+    {
+      "id": "cmm62cqdq001rbz6c9fzsygco",
+      "name": "Greg",
+      "username": "greg",
+      "password": "$2b$10$DEar69olAb813mQRYSOtJurRghTwg523xbJNQHq5OEr98q7i.KwYW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cqgi001tbz6cvlfg5yk9",
+      "name": "关振亚",
+      "username": "guanzhenya",
+      "password": "$2b$10$HeRZkCEXaJmnwMCkTMlzSO4uJKaQ/XJeh/n2iQ5z5Q9im755b5t8W",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cqjf001vbz6cdic24izh",
+      "name": "何锐标",
+      "username": "heruibiao",
+      "password": "$2b$10$.KQY6OwxxaYhqY8Q8MgmxO78j7QjMEAr.FkQjlrXPDIg2FRHcesSy",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cqmb001xbz6c5p8kvstt",
+      "name": "洪传春",
+      "username": "hongchuanchun",
+      "password": "$2b$10$hFgfml2nMYp1qBVV7xEJtOqbu3W8uaSBwQHPQAWyDtyig4xKBW8WG",
+      "role": "GRADE_LEADER",
+      "classId": null,
+      "managedGrade": 6,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cynu007nbz6czi1edofo",
+      "name": "洪平平",
+      "username": "hongpingping",
+      "password": "$2b$10$9oZh7nF.UFdxDEqSvNhhD.S.EodMGRlXUzKjon1.ixw3Ka5a/8duu",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpx00113gnje22s55yg",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 8
+      }
+    },
+    {
+      "id": "cmm62ct3j003pbz6c3ayvkfxi",
+      "name": "黄菁菁",
+      "username": "huangjingjing",
+      "password": "$2b$10$h0s3AemGRarHprPn3MPAg.FiGlGfMuzQl/ZE9KPQtlmr3YUZYbmpS",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpc000e3gnjfec17h8s",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 3,
+        "section": 3
+      }
+    },
+    {
+      "id": "cmm62cvlx005hbz6czwcytw2c",
+      "name": "黄炜莹",
+      "username": "huangweiying",
+      "password": "$2b$10$06YYgM6h//8yuQT3QqNKc.QgtWP2C/ip.G2bwW5NnRFA4a.kUiyOu",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpf000l3gnjvlofg202",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 4,
+        "section": 4
+      }
+    },
+    {
+      "id": "cmm62cqxg0025bz6cjnifxjz6",
+      "name": "黄永泽",
+      "username": "huangyongze",
+      "password": "$2b$10$DOy0X6toH4VJ1VRUbMmrD.bnhtWZ/ra7no92f9jRVP2r4dBMAfDdy",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 5,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cr080027bz6c9d44odph",
+      "name": "IEP-Shaun",
+      "username": "iep-shaun",
+      "password": "$2b$10$AQooIEbUtSoIeiEvLQCFZOU/ThdcNm0j/phWH9Dxlk.G.7HCVHeOC",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cr380029bz6ckv4z3sua",
+      "name": "Igor Felipe Pereira",
+      "username": "igor felipe pereira",
+      "password": "$2b$10$zzu3mWjuWUzMofkUD1JdH.9PFlM2pmJ45esN7H2Eg5COVn9.Yzhwe",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cr60002bbz6cgas6ce7c",
+      "name": "James David Roscoe",
+      "username": "james david roscoe",
+      "password": "$2b$10$OJhy0pzBdEeaj9M0CmT7le5WDIN9L5z3ljdxay5.ZMWhbyj.n9PBS",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cr8s002dbz6cp0xbt0gm",
+      "name": "Jamie Mitchell",
+      "username": "jamie mitchell",
+      "password": "$2b$10$6wQ.0KpdPZd6dbZmI3E4U.Q2umw8yAW1s.EJNPc82H1r.V7D3QYWW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62crbj002fbz6csfof7cs2",
+      "name": "Jean-Paul De Koker",
+      "username": "jean-paul de koker",
+      "password": "$2b$10$WvGSVgXf0CeckVbIEWuDLuKvFb.xAsv6IhTInH0bBqXgNo3xtNOlm",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62crea002hbz6ch693xgkm",
+      "name": "Jonathan Wade Whaley",
+      "username": "jonathan wade whaley",
+      "password": "$2b$10$g5pqukV5rI4wuFqd47.tN.9WFZa1PX8xin3xvoPKKo1z94TUe6x9y",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62crh1002jbz6cyv413qxs",
+      "name": "康礼兵",
+      "username": "kanglibing",
+      "password": "$2b$10$iVJZi0pp0PeWYIWq/Bc2qOs93EerOUbcSdcuZNLRfZbUf3Wewfc4m",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62crjs002lbz6cpoqbmrzz",
+      "name": "Keith Alan King",
+      "username": "keith alan king",
+      "password": "$2b$10$gBZiazn7enf/fcjKL3IE4.XZ/l/Sw5PuetOth26SQXcaDcITBPtwe",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62crmj002nbz6ccfd1rwv4",
+      "name": "孔德晖",
+      "username": "kongdehui",
+      "password": "$2b$10$rmu/WZDKxP7i41lbm25T5u.W9.os/H4LslKgJkqhpLeNGmLGohPoG",
+      "role": "ADMIN",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62crpb002pbz6cjju4k2ib",
+      "name": "Kyle L",
+      "username": "kyle l",
+      "password": "$2b$10$dyhBZuCsB0Six2GSc4UQxuLL65.tP9lQPzjwQghkj97E9qRlwUMtq",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmmajlux70000100xy5t1p95p",
+      "name": "laoshi",
+      "username": "laoshi",
+      "password": "$2b$10$hLpESbs2DkPpq6Su0LE9jOjXooxgUOkzPGEinoUEQ1TFleJCFS5/u",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp600013gnjb3k8r1wq",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 1,
+        "section": 1
+      }
+    },
+    {
+      "id": "cmm62crs3002rbz6co6voc2pa",
+      "name": "雷杏连",
+      "username": "leixinglian",
+      "password": "$2b$10$hneGRWJebQDLFC1WxhxRsu/ecbslDB2DBg/ZlNRwN0pdHK8lNtzZ.",
+      "role": "GRADE_LEADER",
+      "classId": null,
+      "managedGrade": 1,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cruv002tbz6ct5sc7m7b",
+      "name": "lelhaam Higgins",
+      "username": "lelhaam higgins",
+      "password": "$2b$10$iJNBwX4EEXvHxgSGk.9bWe.j04FARyqP.ws1Q.Kg2nm.N9G4o71u6",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62crxn002vbz6co4qipja6",
+      "name": "廖文君",
+      "username": "liaowenjun",
+      "password": "$2b$10$SyGnXjSDvyHiI4dshtU2EutiCb3Xi/6CgoAVijMNwk1ZXZRpiwT72",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 4,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cs0e002xbz6cezrpqab6",
+      "name": "李丽娟",
+      "username": "lilijuan",
+      "password": "$2b$10$XCN8rF/pA.abjmdkh3pLA.eb293m0qO/ud4sxRhrrVcQcTmQr6FAK",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 2,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cqay001pbz6c69cl916j",
+      "name": "李玲玲",
+      "username": "lilingling",
+      "password": "$2b$10$FhfE5AtFNRJqMCGQ05c4cuTD04sz0UVyJo0fTii95kymOiDLlXq9.",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp800053gnjwyajlb1z",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 1,
+        "section": 5
+      }
+    },
+    {
+      "id": "cmm62cs5z0031bz6cihij4q9e",
+      "name": "林银丽",
+      "username": "linyinli",
+      "password": "$2b$10$FDkeVVoXYHJK8jzraefwN.s28/5ckkrC8O4yxG7MbdTjPZMWs7Xkq",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 2,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cquo0023bz6cdjwa1pig",
+      "name": "李萍",
+      "username": "liping",
+      "password": "$2b$10$.VTvbh/r3o7AhthOq1gyqu4ay8sMCq9svwm0tVyE8sN1pzQXJN/Gy",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpa00083gnjamgdxc2m",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 2,
+        "section": 3
+      }
+    },
+    {
+      "id": "cmm62csbk0035bz6cso45uv30",
+      "name": "李琼",
+      "username": "liqiong",
+      "password": "$2b$10$MHQXB2RvMadoKSLydIIvLOWK2q3ERndz.vHdHUkmlXwQsqL2YSeIG",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 5,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cy73007bbz6c37sl9hae",
+      "name": "李仕玉",
+      "username": "lishiyu",
+      "password": "$2b$10$R4HUFKu.EWI356ns2xIqmedb3npOp0XzhGdHDRtMQM7DnTW/oZG.m",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpv00103gnjri4r2kv5",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 7
+      }
+    },
+    {
+      "id": "cmm62cx61006lbz6c9kch29fy",
+      "name": "刘超群",
+      "username": "liuchaoqun",
+      "password": "$2b$10$Jk237Hoq16A3Hld3neVWG.WgGkAybZG.mik9KZrFAOQtxtuJdpYIG",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62csh30039bz6cj221nzl6",
+      "name": "刘莉芳",
+      "username": "liulifang",
+      "password": "$2b$10$o9yweCATQ4A/Ig9XbZee0.YeIGRnfLBRCS/UQtpV/f1bO6RFlIN7K",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 3,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cw2r005tbz6c9xt62o7j",
+      "name": "刘婷",
+      "username": "liuting",
+      "password": "$2b$10$pCQPgwRuj2X8K85lDn2rVek/ZWoez0uEoOqzlhwkU3upDbCts1/.K",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpr000x3gnjhgyub8bc",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 4
+      }
+    },
+    {
+      "id": "cmm62cnzc0001bz6cc04qq12z",
+      "name": "李想",
+      "username": "lixiang",
+      "password": "$2b$10$dD0H0jgDt04PFvGHkJIJmOF3efiZchJM1/HYHJ1V99kMMU6dpzNrq",
+      "role": "ADMIN",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62csmp003dbz6c5zntfuro",
+      "name": "李延江",
+      "username": "liyanjiang",
+      "password": "$2b$10$f/CoYMk0b7k/4r6hzVVwye97yTKUE.RmlgbcKNxG9gKuA7mNeHaly",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62csph003fbz6cy4jefe6z",
+      "name": "李叶子",
+      "username": "liyezi",
+      "password": "$2b$10$7ToUOsHAiwrKGR8X7WE0QOB/EgTwYtgjUgHbK4eBYP6SiwXPf0cGe",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 4,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cwgv0063bz6cf3zzp58m",
+      "name": "龙小光",
+      "username": "longxiaoguang",
+      "password": "$2b$10$0HfWR86soT9KEvhTWqZxl.lJvl3jE0IlXnjCgvVZO6eq5yJWDymL6",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpt000z3gnjua4qlbqf",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 6
+      }
+    },
+    {
+      "id": "cmm62csv4003jbz6c0j2d7qf3",
+      "name": "罗冬梅",
+      "username": "luodongmei",
+      "password": "$2b$10$INeTFJxVQDMvk7OwzLIfHea6LolBRDCbJLhIwoHMNDwLjbg1mk23S",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 1,
+      "classRef": null
+    },
+    {
+      "id": "cmm62csxw003lbz6c46yfph66",
+      "name": "骆文清",
+      "username": "luowenqing",
+      "password": "$2b$10$hczIt16jN/8Qb6EJvjFKDuSoTfF7FozghmxnrOHkumVLj7mfs/JA2",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 3,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ct0o003nbz6c81cgva7m",
+      "name": "罗艺晴",
+      "username": "luoyiqing",
+      "password": "$2b$10$aLREupES1zTlJrHPVwvsbOULGonDKylAPwt2VeRzQrD9a6aei38ZG",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 3,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cyqn007pbz6c9gjcdlc3",
+      "name": "卢汝芬",
+      "username": "lurufen",
+      "password": "$2b$10$PVoVJVnBWeWN1ltUD8b2zemEulgSjKbJqN3BMh54gqiBS33vgSVEi",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpy00123gnj175wcoxz",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 9
+      }
+    },
+    {
+      "id": "cmm62ct6d003rbz6ct0kukk3j",
+      "name": "吕丹丹",
+      "username": "lvdandan",
+      "password": "$2b$10$byVmh6WD72EZ4IYLMFq67O9xflO9wxBpK/n/MzxcyBxzlXToGaqsy",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cs8r0033bz6cpatsm6b5",
+      "name": "毛娅",
+      "username": "maoya",
+      "password": "$2b$10$B9kIYnHU5//SoCza5kzew.543GKMqJYr4MY3phgD9OMo9mZMu1eAW",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpa000a3gnja06pe5sc",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 2,
+        "section": 5
+      }
+    },
+    {
+      "id": "cmm62ctc3003vbz6clu0bzy41",
+      "name": "Marlé Coetzer",
+      "username": "marlé coetzer",
+      "password": "$2b$10$lhAQjLxEiHtQRTTwivyGEebK8Q.ojqV58j9BBt0ul3JVHk5OxxQAW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ctev003xbz6cg39qsezu",
+      "name": "Marte Lize Botes",
+      "username": "marte lize botes",
+      "password": "$2b$10$t86IpXYu7dwPzh5MWaJciOSSNEqBQ3WdU4bXYiZM0DcAI40S0bnOK",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cthn003zbz6ccrdttjlw",
+      "name": "Megan Drysdale",
+      "username": "megan drysdale",
+      "password": "$2b$10$g2dNUSt6KKzY8y5Exyu.qe8qy1ob/EZ1DGXjcYuUDL0UWqu4XI0mm",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62co280003bz6ci9q0qab3",
+      "name": "莫铁军",
+      "username": "motiejun",
+      "password": "$2b$10$poHhI5WAt50Aywrpt/3CMuSxkEjgVAK6WjH6rigyhcbl4rzMIJJ86",
+      "role": "ADMIN",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ctkf0041bz6c1f06pn7r",
+      "name": "Mr. Martin PE teacher",
+      "username": "mr. martin pe teacher",
+      "password": "$2b$10$VxtEXVYOPgWhhpn8iM/kB.J8JdK9Legiilt0HPl6rOq.wlXwGJ5Cy",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ctq00045bz6cwi96n1mq",
+      "name": "MsMaxy",
+      "username": "msmaxy",
+      "password": "$2b$10$KDv2yxWYxeY/CcgN8uUUl.Qdfg9XJkGKTQFyayIAmj90GBoO71pgK",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ctsx0047bz6cvffdr4r8",
+      "name": "Natanya Coertzen",
+      "username": "natanya coertzen",
+      "password": "$2b$10$I8Z/R.PLoc0ojA2nFZXriuwy5wY1ol9/C5JGm6TDXE/AmpsExGIuG",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ctvp0049bz6csmtdzqhx",
+      "name": "Nicole Louise Nel",
+      "username": "nicole louise nel",
+      "password": "$2b$10$uFSDLV81tWww7TVeI1HMweX78SMpfSC1UoUZoNA0aJe9FC9viI1AG",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ctn90043bz6ck512dbl2",
+      "name": "Ms Nisa 🌸",
+      "username": "nisa",
+      "password": "$2b$10$sg2Em3GozbnF9L2DYmu8XupNT0cTjuDzKmmMoB36rMO4Gilv0/YOC",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62ctyh004bbz6cybgw2t8c",
+      "name": "欧桂萍",
+      "username": "ouguiping",
+      "password": "$2b$10$9sLLZX9b3TDkVsXrpyaeQ.PByHU9yUnhV3SS67aZJ3uYIMSFheAnu",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cu1f004dbz6c9euam6kz",
+      "name": "Paul Hargreaves",
+      "username": "paul hargreaves",
+      "password": "$2b$10$ilH0V95yxB9uS8R2IaALVuEzmsatn0SSKjw1KWwqVqhmoiffuD6ma",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cu48004fbz6c1644c947",
+      "name": "彭婧敬",
+      "username": "pengjingjing",
+      "password": "$2b$10$OYvZ2dvds7GYhXyIIMs4..X53aG6Ru5dl.uMSOJ1uInaXUWCqHkra",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpd000g3gnjlvu743ep",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 3,
+        "section": 5
+      }
+    },
+    {
+      "id": "cmm62cu74004hbz6cp5skclt6",
+      "name": "彭韦力",
+      "username": "pengweili",
+      "password": "$2b$10$gJBrSWJr1xAb6FP4Fg/g6u8h6kk/a4k.t11Ilm1QMzEWF7wWZkEvy",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cxn5006xbz6cpt1vjqxz",
+      "name": "彭文",
+      "username": "pengwen",
+      "password": "$2b$10$XQ4gtKR30ZJrF4ebJRfwl.g4l7t3F0jvEXmkARlFQPRncqsotaYDO",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wph000p3gnj31ny99zd",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 5,
+        "section": 2
+      }
+    },
+    {
+      "id": "cmm62cyw8007tbz6catlivuso",
+      "name": "丘思思",
+      "username": "qiusisi",
+      "password": "$2b$10$2hQW0SfDAym0nvks2nv1quRZdpfN3LXWMYhcAl6YPPPzkAT3FweAG",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpi000s3gnj9727x53f",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 5,
+        "section": 9
+      }
+    },
+    {
+      "id": "cmm62cufl004nbz6cxw1h5tsv",
+      "name": "Riansa Human",
+      "username": "riansa human",
+      "password": "$2b$10$7A0BQZWctW8/5dnzOJ6Xe.7IHwoLbSCsA5AkpukWDVsbKOlLb6l16",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cuif004pbz6czet0x25b",
+      "name": "Robert Thornhill",
+      "username": "robert thornhill",
+      "password": "$2b$10$dlN4Dolx.D7mat.2rhTSpu9GwXYVfXQCH0LGisWgKlG1D.OFMYDxS",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62culc004rbz6cyxbum619",
+      "name": "Seyed Hosseini",
+      "username": "seyed hosseini",
+      "password": "$2b$10$Mvy2znXhKSC5X8/PFow5jOfha7XuSIV.pd0I.klF0aty6MU88OPne",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cuo6004tbz6c24hv4lgp",
+      "name": "Shane ツ",
+      "username": "shane",
+      "password": "$2b$10$tbAbuJ0FzeE/EOLx0grcpOEed3zdUWS.6ghuSFmjHdr4QQ5cHiq1O",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cuqz004vbz6cqfpdjt1n",
+      "name": "Shaun David Kerley",
+      "username": "shaun david kerley",
+      "password": "$2b$10$VDg0IRG5jRXaVB31UX0RAOwLMSNt5/LQcCAxwLSsLrsmPxMXr.pHi",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cua2004jbz6c6ob8r2rj",
+      "name": "沈叶慧",
+      "username": "shenyehui",
+      "password": "$2b$10$dX2vRduvrd6ue7EchyP0MuSZBJIQh6lor4RXE5VTTRIHGdiC5DFD6",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpd000h3gnjmk8pnvc2",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 3,
+        "section": 6
+      }
+    },
+    {
+      "id": "cmm62cq2n001jbz6c237e2u0g",
+      "name": "石丽娟",
+      "username": "shilijuan",
+      "password": "$2b$10$mq5rXHfKX1BQvQsfhEQm1.1ygu3q.BisxVjLGT9pUpJHpxlbwW1Ii",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp800043gnj43jowbyb",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 1,
+        "section": 4
+      }
+    },
+    {
+      "id": "cmm62cuzb0051bz6ci3yussqn",
+      "name": "Steven Peter Hoole",
+      "username": "steven peter hoole",
+      "password": "$2b$10$thHcE4T5VLYkDZWc0fKJ0eV3sH/K..XinttufhG.a.8qF7tiOgUtC",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cv240053bz6cnpn0ncjf",
+      "name": "唐素数",
+      "username": "tangsushu",
+      "password": "$2b$10$d9Z/mjvy9F.ozMsell0t7OYcwZEuKwScIyD4bcOG.Y783eOI.uTjm",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 4,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cv4w0055bz6c7lvbl8wb",
+      "name": "谭杰",
+      "username": "tanjie",
+      "password": "$2b$10$S2v8zVWg6lEi8tcl3S8WUOyNu9PKiTLTQ8kgWV6BvgzAWfK0Qhj.O",
+      "role": "GRADE_LEADER",
+      "classId": null,
+      "managedGrade": 5,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cqrw0021bz6c0lt7symo",
+      "name": "谭曦文",
+      "username": "tanxiwen",
+      "password": "$2b$10$hOmTyXIeVlSTM7vYrvDPJuHzRWxqtmJ9j4VWV7OT9SQJjZoIwQWDC",
+      "role": "GRADE_LEADER",
+      "classId": null,
+      "managedGrade": 2,
+      "classRef": null
+    },
+    {
+      "id": "cmm63o6yf00013m1u9ks0zwtl",
+      "name": "谭曦文1",
+      "username": "tanxiwen1",
+      "password": "$2b$10$nhpWpyn1VYpuFjFA9W8/QeeFNnpILdZn9LySZ4.CGzVLK3W8wHlWC",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp900073gnj9tnzushj",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 2,
+        "section": 2
+      }
+    },
+    {
+      "id": "cmm62cvah0059bz6c0l4717ji",
+      "name": "Tayla Buchanan",
+      "username": "tayla buchanan",
+      "password": "$2b$10$gkEeymJyabedf7IdrABZvO1A5pPImGUpVXE.shCU1OFQddeT./Aq6",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cvdb005bbz6cwtv9eguu",
+      "name": "TAYLOR JOHNSON",
+      "username": "taylor johnson",
+      "password": "$2b$10$hZsp4gbRO9pqY05qPHQUrOwfEhDlOfiLZ2nX6spK/8yyKeAgZAx/.",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cvg5005dbz6cyp863it5",
+      "name": "滕君容",
+      "username": "tengjunrong",
+      "password": "$2b$10$t94wEP7BeutpqtElsUIjiO1M1MqjyWxKo.cH9obMRUc97.8Lw6gBW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm7rgnvu0001micf5dryw15h",
+      "name": "测试任课教师",
+      "username": "testsubject",
+      "password": "$2b$10$1exEkMMf/R2Gw4utj0rasuTuYfBvuNZ6mknLpjG065/77kZZDoATK",
+      "role": "SUBJECT_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cviz005fbz6c9f8sem1v",
+      "name": "涂德源",
+      "username": "tudeyuan",
+      "password": "$2b$10$NI/DWvI3UbpsfdE.7NWx2O6mT1zyZD3qgNJmICYXYMvLah4hgUr/a",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cv7o0057bz6c070utdsb",
+      "name": "王春香",
+      "username": "wangchunxiang",
+      "password": "$2b$10$kKWJw.8jO2rxjfntKJF0q.waYQiHBR648sX1GiV6iyMmPm0P3tfNu",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpf000k3gnjr2giinsq",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 4,
+        "section": 3
+      }
+    },
+    {
+      "id": "cmm62cvoq005jbz6cwb5mg550",
+      "name": "王贵平",
+      "username": "wangguiping",
+      "password": "$2b$10$M0LLz/pCtV7xaL.yiyrYQesF1dX0NrC3VDY9xU7sSRti1DS0I1Ode",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cvri005lbz6cbv8b19gl",
+      "name": "王会怡",
+      "username": "wanghuiyi",
+      "password": "$2b$10$R8OD/CAsfvEiQQv3yxZ1gec3/N/Wdobm6ozvsARNT/DfLaGLwrIDO",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 1,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cvua005nbz6cn771npve",
+      "name": "王久红",
+      "username": "wangjiuhong",
+      "password": "$2b$10$A4kAe1jH3Aq1DGNzDTccE.8bgloPCfMD6DSh/FMLcraxU/M41Bf4W",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cw5k005vbz6crah6vekx",
+      "name": "王玲",
+      "username": "wangling",
+      "password": "$2b$10$HISBKIzpv6yrPS2RHaiNBO97PaEq1KYZ2xZdi7U5D2irl13cEftHq",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wps000y3gnjirswd1qb",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 5
+      }
+    },
+    {
+      "id": "cmm62cvzx005rbz6c89o5ol3o",
+      "name": "王琴",
+      "username": "wangqin",
+      "password": "$2b$10$LQJpN8/fy35OGJ36C8ABOOhITw.iSe4GivGOfqUosmGZRjPXWbFzi",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cxq0006zbz6cc9fegv6h",
+      "name": "王世泽",
+      "username": "wangshize",
+      "password": "$2b$10$jk650cPgg3gD/tTG7ZEXoOVulX9uVZbrkdm.vjMJg9tQbe405HeYe",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wph000q3gnjz8f8slf7",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 5,
+        "section": 3
+      }
+    },
+    {
+      "id": "cmm62csjv003bbz6c8ut2civz",
+      "name": "王勇杰",
+      "username": "wangyongjie",
+      "password": "$2b$10$ta1x8VsL2DxECOOv3AfZY.4DzEBK1/.Af/D/vCSWZeTfYjuXp4ZRe",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpb000c3gnjwg3qczeq",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 3,
+        "section": 1
+      }
+    },
+    {
+      "id": "cmm62cw8d005xbz6czxhlmnbx",
+      "name": "翁丽莉",
+      "username": "wenglili",
+      "password": "$2b$10$S6mlEL8xwACQwPQk77fFMuW//TQI4/EmscIFneRZg8W2FDyCev9WC",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cwb8005zbz6c6wv3f3mb",
+      "name": "Willem Herbst",
+      "username": "willem herbst",
+      "password": "$2b$10$61RNBgR94FyHXabMaPPjy.vv1rNHd9VJFghKHsqgJpwkL7XuXi6He",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cwe00061bz6c40q0gm8h",
+      "name": "邬杰臻",
+      "username": "wujiezhen",
+      "password": "$2b$10$x2h.aGUd6GVh67INl24yVeBJs6/tm74SkydpOlfM0GyT/Zi67VR5C",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cytf007rbz6c56djcx6z",
+      "name": "吴晶",
+      "username": "wujing",
+      "password": "$2b$10$j1y9JHRiRqXpCTEpZ.DVJuqvjiOQhXW/yczTJPE2rS9xJLwUlq2ra",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpy00133gnj6puo2eui",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 10
+      }
+    },
+    {
+      "id": "cmm62cwjo0065bz6c88ep197i",
+      "name": "夏含金",
+      "username": "xiahanjin",
+      "password": "$2b$10$HLwyf2SOxNnd4mZ.bzA8U.tB0PH/sfGhyUZPLbMwRvUqudN/eiMTi",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cwmh0067bz6c7p3hy3l8",
+      "name": "肖静",
+      "username": "xiaojing",
+      "password": "$2b$10$aGMEhp1wVviggPR0Ld3WiuoHC4RU8Hi3uCiTXbn3P.FelGftAlDam",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cwpa0069bz6cn79uwehe",
+      "name": "熊及可",
+      "username": "xiongjike",
+      "password": "$2b$10$ULsE79BmYl624JCE7DeicOEC7wuNYfJKN78Ha8tz/L3tvhUycnyle",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cutr004xbz6cu5r79prt",
+      "name": "徐佳",
+      "username": "xujia",
+      "password": "$2b$10$sQhpim2ZkLjXrF13l9JXvOp6BiFvOhnYmI.b/MB1CkCfHBNi/GRk6",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpp000v3gnjukp5kkf7",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 2
+      }
+    },
+    {
+      "id": "cmm62cwuv006dbz6cyyyopiex",
+      "name": "徐丽娜",
+      "username": "xulina",
+      "password": "$2b$10$AooDK8.zdMLf.9jymDHP8.CKt3YZjYoT3skvYDqdKhrlOcYBtL5hG",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 1,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cx8u006nbz6ckckzji9u",
+      "name": "徐秋萍Mandy",
+      "username": "xuqiupingmandy",
+      "password": "$2b$10$1eg6VF/NV8bPPSw0vlQ9zukKB76sBP3/aCNW0FUdAJwmNxHf9H5wq",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cwxp006fbz6cjn05x8es",
+      "name": "杨聪慧",
+      "username": "yangconghui",
+      "password": "$2b$10$vhJ6pw7s/gEIG3JnciauIuok.Vv6xxvZqH0cIurNuitHT9N5Mwi0e",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cx0h006hbz6cqgbjtbas",
+      "name": "杨姗姗",
+      "username": "yangshanshan",
+      "password": "$2b$10$leWnJmP2M0H4Z9TMpN.MCeiykQK5Vk2qvBIkKdEyrHORlLjGyvxx.",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpe000i3gnjj24f48xj",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 4,
+        "section": 1
+      }
+    },
+    {
+      "id": "cmm62cucu004lbz6c1ui07fxs",
+      "name": "尹艳珍",
+      "username": "yinyanzhen",
+      "password": "$2b$10$tata9qEYl.WXDNsx.5FXLeQPLHHZlbcsU1PtKJxXgV8l8tnKEiOiS",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpo000u3gnjr1ys0lfu",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 1
+      }
+    },
+    {
+      "id": "cmm62cvx3005pbz6cayxi2th4",
+      "name": "袁琴",
+      "username": "yuanqin",
+      "password": "$2b$10$1QlJrZEjChOKFV/HVlEW2.hcUTJRS2fyw.DVkEXRIXNV8NHo0wgYG",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpq000w3gnjb1pqiwhl",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 6,
+        "section": 3
+      }
+    },
+    {
+      "id": "cmm62cxhi006tbz6ceqv01qn9",
+      "name": "余嫦娥",
+      "username": "yuchange",
+      "password": "$2b$10$RBdhCtHxPuYpWHOZCT9YquO1GZjcFapAt7uX6whmbTt.0Wnf29yRK",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 5,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cxkb006vbz6cyr9707lb",
+      "name": "余会琴",
+      "username": "yuhuiqin",
+      "password": "$2b$10$.Jr9w2MWThvB1VLiqaIpcejP9pZkALUx8fOnHwpGqZkM2slWRe29e",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 2,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cou2000nbz6cc6vn96m2",
+      "name": "张菲菲",
+      "username": "zhangfeifei",
+      "password": "$2b$10$MwDrpxr/rjJ/hnpWrBnPcO.8JQnbg2yFciW439f4eZrYBAxDn0yT.",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp600013gnjb3k8r1wq",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 1,
+        "section": 1
+      }
+    },
+    {
+      "id": "cmm62ct99003tbz6c2p696ca0",
+      "name": "张海洋",
+      "username": "zhanghaiyang",
+      "password": "$2b$10$r9XoHQITuHGk61lfwRv1YOJYY6X6ZksZJg5C5kaUHCW5jXjGsAOcq",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpc000f3gnjx89p922t",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 3,
+        "section": 4
+      }
+    },
+    {
+      "id": "cmm62cxsx0071bz6cpdzutp5v",
+      "name": "张金牛",
+      "username": "zhangjinniu",
+      "password": "$2b$10$f4P2Q4GhCL9V2UBcrn6/kOak43Dlw0vtWTRIVStv7SY48XD4PrWnu",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cxvv0073bz6chevs1otq",
+      "name": "张丽娟",
+      "username": "zhanglijuan",
+      "password": "$2b$10$V0QhoRRX4HMCwctRcYqWFOE0kdtaXgvNAJVKctEbJrXDm0TD7TAj.",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 5,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cxyo0075bz6c2ba0n5p3",
+      "name": "张庆",
+      "username": "zhangqing",
+      "password": "$2b$10$Cs8oYZlS0SRWgrAXBckUNOEZmU65qoVUh1tGGX6IuZiJEH13hxYq2",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cy1i0077bz6cldszo0e1",
+      "name": "张琼",
+      "username": "zhangqiong",
+      "password": "$2b$10$LtBBcuQ8j9D.H29DEIdVk.YTT.w8uyUU0Ha6zAsbQb5Rfwgaaq2m6",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 3,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cseb0037bz6clhnxdpbr",
+      "name": "张涛",
+      "username": "zhangtao",
+      "password": "$2b$10$qUSe9chkF22sPjdGdSg./.4tto7oJ0ZKXND6PXCj0w067gFGucWtS",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpb000b3gnjgpcidx8y",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 2,
+        "section": 6
+      }
+    },
+    {
+      "id": "cmm62cs37002zbz6cslhgc7al",
+      "name": "张小雅",
+      "username": "zhangxiaoya",
+      "password": "$2b$10$dtp3rw599SAgDfQq523QHeN0gsF.lV4GXTdvOuuyY0f.X3oLZBGQS",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpa00093gnjdvqz8vlr",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 2,
+        "section": 4
+      }
+    },
+    {
+      "id": "cmm62cy9w007dbz6cdsfbtwmk",
+      "name": "张颖颖",
+      "username": "zhangyingying",
+      "password": "$2b$10$rQuBB7rx.Bv1/lKbpQtm3esTRbCsUCcG2BsHesjVPyBDYsgrteLw6",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 2,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cycn007fbz6ch8x5rx47",
+      "name": "张玉松",
+      "username": "zhangyusong",
+      "password": "$2b$10$4j./SqIv4C4BVRiBinlNB.75YFEeEYBKGxwQtMY4aCwmiA415pFGW",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": null,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cyff007hbz6crfyc6zbp",
+      "name": "赵晓伟",
+      "username": "zhaoxiaowei",
+      "password": "$2b$10$Y.5zbhLuTgmDGQoXX44x8.X6NAoS/01DDg1SRNHsBsi9ESYHDzHyO",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 5,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cyi8007jbz6c205ix2nf",
+      "name": "赵正兴",
+      "username": "zhaozhengxing",
+      "password": "$2b$10$sKu7yI10ARnykIkaCBSE3u.rsHRDwPBhLp6Vu2ovKQhIpxIVsKBA2",
+      "role": "DUTY_TEACHER",
+      "classId": null,
+      "managedGrade": 4,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cyl1007lbz6cbsixbi79",
+      "name": "钟建莉",
+      "username": "zhongjianli",
+      "password": "$2b$10$BH.pUdMTifQR6utwaVCZIe9x5dpt/quRRiNZ4.8EyNPx.1OLVfMBq",
+      "role": "GRADE_LEADER",
+      "classId": null,
+      "managedGrade": 4,
+      "classRef": null
+    },
+    {
+      "id": "cmm62cssa003hbz6cosvnw333",
+      "name": "周丹雯",
+      "username": "zhoudanwen",
+      "password": "$2b$10$NWfRML5GADS0ouGkZcpdGOIFb91JT8NE1OWYIp7p/zEuX4kss/sUG",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpc000d3gnj4v42tpzd",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 3,
+        "section": 2
+      }
+    },
+    {
+      "id": "cmm62cyz1007vbz6c4hho96hk",
+      "name": "朱齐华",
+      "username": "zhuqihua",
+      "password": "$2b$10$sFUGfblP98us4w8WsNhbQeOvHy2Ucw2PkwRVeP3NjhAklooiu.gde",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpn000t3gnjumv4ufsi",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 5,
+        "section": 10
+      }
+    },
+    {
+      "id": "cmm62cqp3001zbz6cb71wwpf0",
+      "name": "资昆玉",
+      "username": "zikunyu",
+      "password": "$2b$10$vwDA97kBe3phzTjBNmG/R.LBeTBltHyg39jqB3h6XPC7/iW5Hd/eW",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wp900063gnju57r0k25",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 2,
+        "section": 1
+      }
+    },
+    {
+      "id": "cmm62cuwk004zbz6cufi4f18d",
+      "name": "邹昕恬",
+      "username": "zouxintian",
+      "password": "$2b$10$f.elh5xWfkQlzz7gemhlSeu11yZrwFlBzKmE7zhwHaDdtghKPsYoK",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpf000j3gnjw8xosprc",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 4,
+        "section": 2
+      }
+    },
+    {
+      "id": "cmm62cws3006bbz6c69b471fm",
+      "name": "邹艳",
+      "username": "zouyan",
+      "password": "$2b$10$h/8/6S43hVJ7DzAcKwQ.8uzEGE/c4ht0BVFMQkUYDbAs2dA1r0Qey",
+      "role": "CLASS_TEACHER",
+      "classId": "cmlvs5wpg000m3gnjujiil6xw",
+      "managedGrade": null,
+      "classRef": {
+        "grade": 4,
+        "section": 9
+      }
+    }
+  ],
+  "checkItems": [
+    {
+      "code": "D-1",
+      "module": "DAILY",
+      "title": "教室卫生与整理",
+      "description": "地面无可见垃圾/污渍，黑板擦净；桌椅偏离不超过1/3，清洁工具和体育器材定点归位",
+      "sortOrder": 1,
+      "isActive": true,
+      "planCategory": "resident"
+    },
+    {
+      "code": "D-2",
+      "module": "DAILY",
+      "title": "包干区卫生",
+      "description": "教室外包干区域（走廊、楼梯等）地面无垃圾，墙面无明显人为污损",
+      "sortOrder": 2,
+      "isActive": true,
+      "planCategory": "resident"
+    },
+    {
+      "code": "D-3",
+      "module": "DAILY",
+      "title": "课前准备",
+      "description": "铃响后1分钟内全班就座安静，走动或聊天人数不超过2人",
+      "sortOrder": 3,
+      "isActive": true,
+      "planCategory": "rotating"
+    },
+    {
+      "code": "D-4",
+      "module": "DAILY",
+      "title": "课堂纪律",
+      "description": "趴桌、转身聊天、随意插话等违纪行为人数不超过2人",
+      "sortOrder": 4,
+      "isActive": true,
+      "planCategory": "rotating"
+    },
+    {
+      "code": "D-5",
+      "module": "DAILY",
+      "title": "课间安全",
+      "description": "走廊、楼梯、教室内无奔跑追逐、推搡、攀爬栏杆等危险行为（操场正常活动不计）",
+      "sortOrder": 5,
+      "isActive": true,
+      "planCategory": "rotating"
+    },
+    {
+      "code": "D-6",
+      "module": "DAILY",
+      "title": "眼保健操",
+      "description": "音乐响后全班安静，睁眼或讲话人数不超过2人",
+      "sortOrder": 6,
+      "isActive": true,
+      "planCategory": "rotating"
+    },
+    {
+      "code": "D-7",
+      "module": "DAILY",
+      "title": "课间操",
+      "description": "铃响后3分钟内集合完毕，队列安静整齐，动作明显不到位人数不超过全班1/5",
+      "sortOrder": 7,
+      "isActive": true,
+      "planCategory": "rotating"
+    },
+    {
+      "code": "D-8",
+      "module": "DAILY",
+      "title": "文明礼仪",
+      "description": "着装整洁，按要求穿校服（校服日）；见师长能主动问好；同学间无骂人、起外号等不文明言行",
+      "sortOrder": 8,
+      "isActive": true,
+      "planCategory": "rotating"
+    },
+    {
+      "code": "D-9",
+      "module": "DAILY",
+      "title": "放学及路队秩序",
+      "description": "路队整齐安静，无学生无故逗留；教室已断电、关窗、关门",
+      "sortOrder": 9,
+      "isActive": true,
+      "planCategory": "rotating"
+    },
+    {
+      "code": "W-1",
+      "module": "WEEKLY",
+      "title": "室外课出勤",
+      "description": "统计室外课未提前请假且无事后补假的缺勤人次：0人次 / 1人次 / ≥2人次",
+      "sortOrder": 1,
+      "isActive": true,
+      "planCategory": null
+    },
+    {
+      "code": "W-2",
+      "module": "WEEKLY",
+      "title": "当周安全事故记录",
+      "description": "记录需送医务室及以上处理的安全事故起数及处理情况",
+      "sortOrder": 2,
+      "isActive": true,
+      "planCategory": null
+    },
+    {
+      "code": "W-3",
+      "module": "WEEKLY",
+      "title": "当周学生冲突记录",
+      "description": "记录需教师介入处理或已上报的学生冲突事件",
+      "sortOrder": 3,
+      "isActive": true,
+      "planCategory": null
+    },
+    {
+      "code": "W-4",
+      "module": "WEEKLY",
+      "title": "当周家长有效反馈/投诉",
+      "description": "记录家长通过正式渠道提出的需学校回应或处理的诉求",
+      "sortOrder": 4,
+      "isActive": true,
+      "planCategory": null
+    },
+    {
+      "code": "W-5",
+      "module": "WEEKLY",
+      "title": "本周班级整体运行等级",
+      "description": "A(卓越)：达标率≥90%且无严重/一般不达标，W-1~W-4均为0；B(良好)：达标率70%~89%，单项≤1起；C(预警)：达标率<70%或有严重不达标或任一≥2起",
+      "sortOrder": 5,
+      "isActive": true,
+      "planCategory": null
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { logDataChange, logError, getClientIP } from "@/lib/logger";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 import { startOfWeek, endOfWeek, format, subWeeks } from "date-fns";
 import { checkDeadline, getChinaToday } from "@/lib/deadline";
+import { withGoldenSignals } from "@/lib/metrics";
 
 function getWeekRange(offset: number = 0) {
   // 使用中国时区的"今天"来确定周边界，避免 UTC 时区导致跨天偏差
@@ -119,14 +120,14 @@ function suggestWeeklyGrade(
 }
 
 // GET: 获取周评数据（支持 week=current|previous）
-export async function GET(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+async function getWeeklyReviewHandler(request: Request) {
   const locale = await getLocale();
   const t = createTranslator(locale, "api.errors");
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
+  }
+
   const ts = createTranslator(locale, "api.suggestions");
 
   try {
@@ -255,22 +256,21 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: t("weeklyReviewLoadFailed") }, { status: 500 });
   }
 }
+export const GET = withGoldenSignals("api.weekly-review.get", getWeeklyReviewHandler);
 
 // POST: 提交周评记录（支持 week 参数回溯上周）
-export async function POST(request: Request) {
+async function postWeeklyReviewHandler(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (session.user.role !== "ADMIN" && session.user.role !== "GRADE_LEADER") {
-    const locale = await getLocale();
-    const t = createTranslator(locale, "api.errors");
     return NextResponse.json({ error: t("onlyAdminAndLeaderSubmitWeekly") }, { status: 403 });
   }
 
   const ip = getClientIP(request);
-  const locale = await getLocale();
-  const t = createTranslator(locale, "api.errors");
 
   try {
     const body = await request.json();
@@ -360,3 +360,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: t("weeklySubmitFailed") }, { status: 500 });
   }
 }
+export const POST = withGoldenSignals("api.weekly-review.post", postWeeklyReviewHandler);

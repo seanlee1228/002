@@ -1,9 +1,10 @@
 {
   "adminTitle": "Admin Dashboard",
-  "gradeLeaderTitle": "Grade {grade} Dashboard",
+  "gradeLeaderTitle": "{grade} Dashboard",
   "dutyTeacherTitle": "Today's Inspection",
-  "dutyTeacherTitleWithGrade": "Grade {grade} · Today's Inspection",
+  "dutyTeacherTitleWithGrade": "{grade} · Today's Inspection",
   "classTeacherTitle": "Class Compliance",
+  "dualRoleTitle": "Class & Inspection Workspace",
   "subjectTeacherTitle": "Teaching Overview",
   "welcome": "Welcome back, {name}",
   "todayCheckItems": "Today's Check Items",
@@ -196,5 +197,10 @@
   "gradeAiReportGenerating": "AI is generating the report...",
   "gradeAiReportCopied": "Copied to clipboard",
   "gradeAiReportCopyBtn": "Copy",
-  "gradeAiReportAutoGen": "Auto-generated"
+  "gradeAiReportAutoGen": "Auto-generated",
+  "lenientCombosTitle": "Lenient Check Radar (Duty Teacher × Item)",
+  "lenientCombosDesc": "Over the past 30 days, the following duty teacher × item pairs almost never failed while the school-wide fail rate for that item is relatively high, indicating potential \"all-green\" formalism risk.",
+  "lenientCombosEmpty": "No clearly lenient combinations detected.",
+  "lenientCombosTeacherLabel": "{name} ({grade})",
+  "lenientCombosStats": "Teacher: {teacherRate}% / School: {schoolRate}% · {total} records"
 }

@@ -11,6 +11,7 @@ export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
   const t = useTranslations("common");
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- 仅客户端挂载标记，避免 SSR 闪烁
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {

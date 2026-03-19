@@ -21,6 +21,7 @@ import zhDashboard from "../../messages/zh/dashboard.json";
 import zhApi from "../../messages/zh/api.json";
 import zhCheckItems from "../../messages/zh/checkItems.json";
 import zhServerMonitor from "../../messages/zh/serverMonitor.json";
+import zhSelectGrade from "../../messages/zh/selectGrade.json";
 
 import enNav from "../../messages/en/nav.json";
 import enCommon from "../../messages/en/common.json";
@@ -40,6 +41,7 @@ import enDashboard from "../../messages/en/dashboard.json";
 import enApi from "../../messages/en/api.json";
 import enCheckItems from "../../messages/en/checkItems.json";
 import enServerMonitor from "../../messages/en/serverMonitor.json";
+import enSelectGrade from "../../messages/en/selectGrade.json";
 
 const zhMessages = {
   nav: zhNav,
@@ -60,6 +62,7 @@ const zhMessages = {
   api: zhApi,
   checkItems: zhCheckItems,
   serverMonitor: zhServerMonitor,
+  selectGrade: zhSelectGrade,
 };
 
 const enMessages = {
@@ -81,6 +84,7 @@ const enMessages = {
   api: enApi,
   checkItems: enCheckItems,
   serverMonitor: enServerMonitor,
+  selectGrade: enSelectGrade,
 };
 
 const allMessages: Record<Locale, Record<string, unknown>> = {

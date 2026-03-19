@@ -1,5 +1,7 @@
 {
   "errors": {
+    "unauthorized": "未登录",
+    "forbidden": "权限不足",
     "sessionExpired": "会话已过期，请重新登录",
     "scoringLoadFailed": "获取评分数据失败",
     "invalidClassId": "班级 ID 格式不正确",

@@ -3,11 +3,13 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { subDays, isWeekend, format, startOfWeek, endOfWeek } from "date-fns";
+import { logError, getClientIP } from "@/lib/logger";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 import { getChinaToday } from "@/lib/deadline";
 import { getCurrentWeek, CURRENT_CALENDAR } from "@/lib/school-calendar";
 import { analyzeJSON } from "@/lib/ai-client";
 import { buildGradeReportPrompt, getGradeReportSystemPrompt } from "@/app/api/ai/daily-analysis/route";
+import { buildAdminAnalysis, buildGradeLeaderAnalysis, buildFallbackAnalysis } from "./_lib/analysis-builder";
 
 function getLast7WorkingDays(): string[] {
   const dates: string[] = [];
@@ -21,366 +23,6 @@ function getLast7WorkingDays(): string[] {
   return dates.reverse();
 }
 
-/**
- * [固定规则] ADMIN 全局分析
- *
- * 规则版本: v2.0
- * 最后更新: 2026-02-14
- *
- * 输入: 近30天所有日评记录 + 本周/上周/4周前达标率
- * 输出: trendData, riskAlerts(含建议), gradeComparisonData, focusClasses(含不达标原因)
- *
- * 规则说明:
- * - trendData: 结构化对象，含环比(weekDiff)和月同比(monthDiff)数据，供图表渲染
- * - riskAlerts: 不达标率 > 30% → "high"；> 15% → "medium"；合计最多5条，每条含 suggestion
- * - gradeComparisonData: 各年级达标率数组 + 全校均值 + 数据周期，供柱状图渲染
- * - focusClasses: 达标率最低的 TOP5 班级，含具体不达标检查项(failedItems)
- *
- * 注意: 此规则不使用 AI/LLM，完全基于数据计算
- */
-async function buildAdminAnalysis(
-  scopedClassIds: string[],
-  today: string,
-  weekPassRate: number,
-  prevWeekRate: number,
-  fourWeeksAgoRate: number,
-  ta: (key: string, params?: Record<string, string | number>) => string,
-) {
-  const thirtyDaysAgo = format(subDays(new Date(), 30), "yyyy-MM-dd");
-  const recentRecords = await prisma.checkRecord.findMany({
-    where: {
-      date: { gte: thirtyDaysAgo },
-      checkItem: { module: "DAILY" },
-      ...(scopedClassIds.length > 0 ? { classId: { in: scopedClassIds } } : {}),
-    },
-    include: { checkItem: true, class: true },
-  });
-
-  // 各检查项不达标率
-  const itemFailMap: Record<string, { title: string; total: number; failed: number }> = {};
-  for (const r of recentRecords) {
-    const key = r.checkItem.code || r.checkItemId;
-    if (!itemFailMap[key]) {
-      itemFailMap[key] = { title: r.checkItem.title, total: 0, failed: 0 };
-    }
-    itemFailMap[key].total++;
-    if (r.passed === false) itemFailMap[key].failed++;
-  }
-
-  // 各班级达标率
-  const classFailMap: Record<string, { name: string; grade: number; total: number; passed: number }> = {};
-  for (const r of recentRecords) {
-    if (!classFailMap[r.classId]) {
-      classFailMap[r.classId] = { name: r.class.name, grade: r.class.grade, total: 0, passed: 0 };
-    }
-    classFailMap[r.classId].total++;
-    if (r.passed === true) classFailMap[r.classId].passed++;
-  }
-
-  // 各班级各检查项不达标明细（用于 focusClasses 详细原因）
-  const classItemFailMap: Record<string, Record<string, { title: string; total: number; failed: number }>> = {};
-  for (const r of recentRecords) {
-    if (!classItemFailMap[r.classId]) classItemFailMap[r.classId] = {};
-    const key = r.checkItem.code || r.checkItemId;
-    if (!classItemFailMap[r.classId][key]) {
-      classItemFailMap[r.classId][key] = { title: r.checkItem.title, total: 0, failed: 0 };
-    }
-    classItemFailMap[r.classId][key].total++;
-    if (r.passed === false) classItemFailMap[r.classId][key].failed++;
-  }
-
-  // 各年级达标率
-  const gradeStatsMap: Record<number, { total: number; passed: number }> = {};
-  for (const r of recentRecords) {
-    const g = r.class.grade;
-    if (!gradeStatsMap[g]) gradeStatsMap[g] = { total: 0, passed: 0 };
-    gradeStatsMap[g].total++;
-    if (r.passed === true) gradeStatsMap[g].passed++;
-  }
-
-  // --- trendData（环比 + 月同比） ---
-  const weekDiff = weekPassRate - prevWeekRate;
-  const monthDiff = weekPassRate - fourWeeksAgoRate;
-  let summary: string;
-  if (weekDiff > 2) {
-    summary = ta("trendUp", { rate: weekPassRate, diff: weekDiff });
-  } else if (weekDiff < -2) {
-    summary = ta("trendDown", { rate: weekPassRate, diff: Math.abs(weekDiff) });
-  } else {
-    summary = ta("trendStable", { rate: weekPassRate });
-  }
-  const trendData = {
-    weekRate: weekPassRate,
-    prevWeekRate,
-    fourWeeksAgoRate,
-    weekDiff,
-    monthDiff,
-    summary,
-  };
-
-  // --- riskAlerts（合并建议，合计最多5条） ---
-  const allAlerts: Array<{ title: string; detail: string; level: "high" | "medium"; suggestion: string }> = [];
-  for (const [, stats] of Object.entries(itemFailMap)) {
-    const failRate = stats.total > 0 ? Math.round((stats.failed / stats.total) * 100) : 0;
-    if (failRate > 30) {
-      allAlerts.push({
-        title: stats.title,
-        detail: ta("riskHighDetail", { rate: failRate }),
-        level: "high",
-        suggestion: ta("riskHighSuggestion", { title: stats.title }),
-      });
-    } else if (failRate > 15) {
-      allAlerts.push({
-        title: stats.title,
-        detail: ta("riskMediumDetail", { rate: failRate }),
-        level: "medium",
-        suggestion: ta("riskMediumSuggestion", { title: stats.title }),
-      });
-    }
-  }
-  allAlerts.sort((a, b) => (a.level === "high" ? -1 : 1) - (b.level === "high" ? -1 : 1));
-  const riskAlerts = allAlerts.slice(0, 5);
-
-  // --- gradeComparisonData（结构化，供柱状图渲染） ---
-  const gradeRates = Object.entries(gradeStatsMap)
-    .map(([g, s]) => ({ grade: Number(g), rate: s.total > 0 ? Math.round((s.passed / s.total) * 100) : 0 }))
-    .sort((a, b) => a.grade - b.grade);
-  const totalPassed = recentRecords.filter((r) => r.passed === true).length;
-  const average = recentRecords.length > 0 ? Math.round((totalPassed / recentRecords.length) * 100) : 0;
-  const gradeComparisonData = {
-    period: ta("period30Days"),
-    average,
-    grades: gradeRates,
-  };
-
-  // --- focusClasses（含具体不达标检查项原因） ---
-  const focusClasses = Object.entries(classFailMap)
-    .map(([classId, c]) => {
-      const rate = c.total > 0 ? Math.round((c.passed / c.total) * 100) : 100;
-      const classItems = classItemFailMap[classId] || {};
-      const failedItems = Object.values(classItems)
-        .map((item) => ({
-          title: item.title,
-          failRate: item.total > 0 ? Math.round((item.failed / item.total) * 100) : 0,
-        }))
-        .filter((item) => item.failRate > 15)
-        .sort((a, b) => b.failRate - a.failRate)
-        .slice(0, 3);
-      return { name: c.name, rate, failedItems };
-    })
-    .sort((a, b) => a.rate - b.rate)
-    .slice(0, 5);
-
-  // 兼容降级模式字段
-  const riskAreas = Object.values(itemFailMap)
-    .map((d) => ({
-      title: d.title,
-      failRate: d.total > 0 ? Math.round((d.failed / d.total) * 100) : 0,
-      total: d.total,
-      failed: d.failed,
-    }))
-    .filter((d) => d.failRate > 15)
-    .sort((a, b) => b.failRate - a.failRate)
-    .slice(0, 5);
-
-  return {
-    source: "rule" as const,
-    trendData,
-    riskAlerts,
-    gradeComparisonData,
-    focusClasses,
-    riskAreas,
-    recommendations: riskAlerts.map((a) => ({ title: a.title, reason: a.detail, priority: a.level })),
-  };
-}
-
-/**
- * [固定规则] GRADE_LEADER 年级分析
- *
- * 规则版本: v2.0
- * 最后更新: 2026-02-14
- *
- * 输入: 指定年级班级的近30天日评记录 + 本周/上周/4周前达标率
- * 输出: trendData, classRanking, weakAreas(含建议)
- *
- * 规则说明:
- * - trendData: 结构化对象，含环比(weekDiff)和月同比(monthDiff)数据
- * - classRanking: 按达标率降序排列（直接从 DB 聚合）
- * - weakAreas: 该年级不达标率 > 15% 的检查项，合计最多5条，每条含 suggestion
- *
- * 注意: 此规则不使用 AI/LLM，完全基于数据计算
- */
-async function buildGradeLeaderAnalysis(
-  grade: number,
-  scopedClassIds: string[],
-  today: string,
-  weekPassRate: number,
-  prevWeekRate: number,
-  fourWeeksAgoRate: number,
-  ta: (key: string, params?: Record<string, string | number>) => string,
-) {
-  const thirtyDaysAgo = format(subDays(new Date(), 30), "yyyy-MM-dd");
-  const recentRecords = await prisma.checkRecord.findMany({
-    where: {
-      date: { gte: thirtyDaysAgo },
-      checkItem: { module: "DAILY" },
-      classId: { in: scopedClassIds },
-    },
-    include: { checkItem: true, class: true },
-  });
-
-  // 各班级达标率
-  const classStats: Record<string, { name: string; total: number; passed: number }> = {};
-  for (const r of recentRecords) {
-    if (!classStats[r.classId]) {
-      classStats[r.classId] = { name: r.class.name, total: 0, passed: 0 };
-    }
-    classStats[r.classId].total++;
-    if (r.passed === true) classStats[r.classId].passed++;
-  }
-
-  // 各检查项不达标率
-  const itemFailMap: Record<string, { title: string; total: number; failed: number }> = {};
-  for (const r of recentRecords) {
-    const key = r.checkItem.code || r.checkItemId;
-    if (!itemFailMap[key]) {
-      itemFailMap[key] = { title: r.checkItem.title, total: 0, failed: 0 };
-    }
-    itemFailMap[key].total++;
-    if (r.passed === false) itemFailMap[key].failed++;
-  }
-
-  // --- trendData（环比 + 月同比） ---
-  const weekDiff = weekPassRate - prevWeekRate;
-  const monthDiff = weekPassRate - fourWeeksAgoRate;
-  let summary: string;
-  if (weekDiff > 2) {
-    summary = ta("gradeTrendUp", { grade, rate: weekPassRate, diff: weekDiff });
-  } else if (weekDiff < -2) {
-    summary = ta("gradeTrendDown", { grade, rate: weekPassRate, diff: Math.abs(weekDiff) });
-  } else {
-    summary = ta("gradeTrendStable", { grade, rate: weekPassRate });
-  }
-  const trendData = {
-    weekRate: weekPassRate,
-    prevWeekRate,
-    fourWeeksAgoRate,
-    weekDiff,
-    monthDiff,
-    summary,
-  };
-
-  // --- classRanking ---
-  const classRanking = Object.values(classStats)
-    .map((c) => ({ name: c.name, rate: c.total > 0 ? Math.round((c.passed / c.total) * 100) : 0 }))
-    .sort((a, b) => b.rate - a.rate);
-
-  // --- weakAreas（合并建议，合计最多5条） ---
-  const allWeakAreas = Object.values(itemFailMap)
-    .map((d) => ({
-      title: d.title,
-      failRate: d.total > 0 ? Math.round((d.failed / d.total) * 100) : 0,
-    }))
-    .filter((d) => d.failRate > 15)
-    .sort((a, b) => b.failRate - a.failRate);
-
-  const weakAreas = allWeakAreas.slice(0, 5).map((area) => ({
-    ...area,
-    suggestion: area.failRate > 30
-      ? ta("weakHighSuggestion", { title: area.title })
-      : ta("weakMediumSuggestion", { title: area.title }),
-  }));
-
-  // 兼容降级字段
-  const riskAreas = weakAreas.map((d) => ({
-    title: d.title,
-    failRate: d.failRate,
-    total: 0,
-    failed: 0,
-  }));
-
-  return {
-    source: "rule" as const,
-    trendData,
-    classRanking,
-    weakAreas,
-    riskAreas,
-    recommendations: weakAreas.map((a) => ({
-      title: a.title,
-      reason: a.failRate > 30 ? ta("fallbackRiskHigh", { rate: a.failRate }) : ta("fallbackRiskMedium", { rate: a.failRate }),
-      priority: (a.failRate > 30 ? "high" : "medium") as "high" | "medium",
-    })),
-  };
-}
-
-/**
- * [固定规则] 通用降级分析（用于无数据或异常情况）
- *
- * 规则版本: v1.0
- * 最后更新: 2026-02-14
- *
- * 注意: 此规则不使用 AI/LLM，完全基于数据计算
- */
-async function buildFallbackAnalysis(scopedClassIds: string[], today: string, ta: (key: string, params?: Record<string, string | number>) => string) {
-  const thirtyDaysAgo = format(subDays(new Date(), 30), "yyyy-MM-dd");
-  const recentRecords = await prisma.checkRecord.findMany({
-    where: {
-      date: { gte: thirtyDaysAgo },
-      checkItem: { module: "DAILY" },
-      ...(scopedClassIds.length > 0 ? { classId: { in: scopedClassIds } } : {}),
-    },
-    include: { checkItem: true },
-  });
-
-  const itemFailMap: Record<string, { title: string; total: number; failed: number }> = {};
-  for (const r of recentRecords) {
-    const key = r.checkItem.code || r.checkItemId;
-    if (!itemFailMap[key]) {
-      itemFailMap[key] = { title: r.checkItem.title, total: 0, failed: 0 };
-    }
-    itemFailMap[key].total++;
-    if (r.passed === false) itemFailMap[key].failed++;
-  }
-
-  const riskAreas = Object.values(itemFailMap)
-    .map((d) => ({
-      title: d.title,
-      failRate: d.total > 0 ? Math.round((d.failed / d.total) * 100) : 0,
-      total: d.total,
-      failed: d.failed,
-    }))
-    .filter((d) => d.failRate > 15)
-    .sort((a, b) => b.failRate - a.failRate)
-    .slice(0, 5);
-
-  const recommendations: Array<{ title: string; reason: string; priority: "high" | "medium" }> = [];
-  for (const area of riskAreas) {
-    if (area.failRate > 30) {
-      recommendations.push({
-        title: area.title,
-        reason: ta("fallbackFocusHigh", { rate: area.failRate }),
-        priority: "high",
-      });
-    } else {
-      recommendations.push({
-        title: area.title,
-        reason: ta("fallbackFocusMedium", { rate: area.failRate }),
-        priority: "medium",
-      });
-    }
-  }
-
-  if (recommendations.length === 0) {
-    recommendations.push({
-      title: ta("keepCurrentPace"),
-      reason: ta("keepCurrentPaceReason"),
-      priority: "medium",
-    });
-  }
-
-  return { source: "fallback" as const, riskAreas, recommendations };
-}
-
 export async function GET(request: Request) {
   const locale = await getLocale();
   const t = createTranslator(locale, "api.errors");
@@ -388,8 +30,10 @@ export async function GET(request: Request) {
 
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
+
+  const ip = getClientIP(request);
 
   const today = getChinaToday();
   // 智能周范围：校历开学后用校历周，否则用自然周
@@ -834,7 +478,7 @@ export async function GET(request: Request) {
         itemFailMap30[key].total++;
         if (r.passed === false) itemFailMap30[key].failed++;
       }
-      response.checkItemFailRates = Object.values(itemFailMap30)
+      const checkItemFailRates = Object.values(itemFailMap30)
         .map((d) => ({
           code: d.code,
           title: d.title,
@@ -843,6 +487,7 @@ export async function GET(request: Request) {
           failed: d.failed,
         }))
         .sort((a, b) => b.failRate - a.failRate);
+      response.checkItemFailRates = checkItemFailRates;
 
       // --- 5. 最佳检查尺度教师（近14天偏差最小的3位值日教师） ---
       const fourteenDaysAgo = format(subDays(new Date(), 14), "yyyy-MM-dd");
@@ -895,6 +540,92 @@ export async function GET(request: Request) {
       response.scoringTimeDistribution = Object.entries(hourCountMap)
         .map(([h, count]) => ({ hour: Number(h), count }))
         .sort((a, b) => a.hour - b.hour);
+
+      // --- 7. 值日老师 × 检查项目 30 天异常偏宽松组合 ---
+      const dutyTeacherIds = allDutyTeachers.map((d) => d.id);
+      if (dutyTeacherIds.length > 0) {
+        const dutyItemRecords30 = await prisma.checkRecord.findMany({
+          where: {
+            date: { gte: thirtyDaysAgo },
+            checkItem: { module: "DAILY" },
+            scoredById: { in: dutyTeacherIds },
+          },
+          include: {
+            checkItem: { select: { code: true, title: true } },
+            class: { select: { grade: true } },
+          },
+        });
+
+        type ComboKey = string;
+        const comboMap: Record<ComboKey, {
+          teacherId: string;
+          teacherName: string;
+          grade: number | null;
+          code: string | null;
+          title: string;
+          total: number;
+          failed: number;
+        }> = {};
+
+        const teacherNameById = new Map(allDutyTeachers.map((t) => [t.id, t.name]));
+        const teacherGradeById = new Map(allDutyTeachers.map((t) => [t.id, t.managedGrade ?? null]));
+
+        for (const r of dutyItemRecords30) {
+          const code = r.checkItem.code ?? null;
+          if (!code) continue;
+          const key = `${r.scoredById}|${code}`;
+          if (!comboMap[key]) {
+            comboMap[key] = {
+              teacherId: r.scoredById,
+              teacherName: teacherNameById.get(r.scoredById) ?? "",
+              grade: teacherGradeById.get(r.scoredById) ?? (r.class?.grade ?? null),
+              code,
+              title: r.checkItem.title,
+              total: 0,
+              failed: 0,
+            };
+          }
+          comboMap[key].total++;
+          if (r.passed === false) comboMap[key].failed++;
+        }
+
+        const schoolFailRateByCode = new Map<string, number>();
+        for (const r of checkItemFailRates) {
+          if (r.code) {
+            schoolFailRateByCode.set(r.code, r.failRate);
+          }
+        }
+
+        const lenientCombos = Object.values(comboMap)
+          .map((c) => {
+            const teacherFailRate = c.total > 0 ? Math.round((c.failed / c.total) * 100) : 0;
+            const schoolFailRate = c.code ? (schoolFailRateByCode.get(c.code) ?? null) : null;
+            return { ...c, teacherFailRate, schoolFailRate };
+          })
+          .filter((c) => {
+            if (!c.code || c.total < 20) return false;
+            if (c.schoolFailRate == null || c.schoolFailRate < 5) return false;
+            if (c.teacherFailRate === 0) return true;
+            return c.teacherFailRate <= Math.max(1, Math.round(c.schoolFailRate / 5));
+          })
+          .sort((a, b) => {
+            const aDelta = (a.schoolFailRate ?? 0) - a.teacherFailRate;
+            const bDelta = (b.schoolFailRate ?? 0) - b.teacherFailRate;
+            return bDelta - aDelta;
+          })
+          .slice(0, 30);
+
+        response.lenientTeacherItemCombos = lenientCombos.map((c) => ({
+          teacherId: c.teacherId,
+          teacherName: c.teacherName,
+          managedGrade: c.grade,
+          code: c.code,
+          title: c.title,
+          teacherFailRate: c.teacherFailRate,
+          teacherTotal: c.total,
+          schoolFailRate: c.schoolFailRate,
+        }));
+      }
 
       // --- 6. 本周周评完成状态（按年级） ---
       const weeklyW5Records = weekGrades; // 已在上方查询过
@@ -1300,7 +1031,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(response);
   } catch (error) {
-    console.error("Dashboard error:", error);
+    logError("加载仪表盘数据", session.user, error, ip);
     return NextResponse.json({ error: t("dashboardLoadFailed") }, { status: 500 });
   }
 }

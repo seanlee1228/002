@@ -253,7 +253,7 @@ async function upsertUserFromRow(
 
   if (passwordRaw && passwordRaw.trim()) {
     const hashed = await bcrypt.hash(passwordRaw.trim(), 10);
-    (dataToUpdate as any).password = hashed;
+    (dataToUpdate as Record<string, unknown>).password = hashed;
   }
 
   if (existing) {
@@ -286,9 +286,11 @@ async function upsertUserFromRow(
 }
 
 async function main() {
-  const filePath =
-    process.argv[2] ||
-    "/Users/seanlee/Desktop/小学部通讯录20260228_拼音版.xlsx";
+  const filePath = process.argv[2];
+  if (!filePath) {
+    console.error("用法: npx tsx scripts/import-teachers-from-xlsx.ts <Excel 文件路径>");
+    process.exit(1);
+  }
 
   console.log("📂 正在读取 Excel 文件：", filePath);
   const workbook = XLSX.readFile(filePath);

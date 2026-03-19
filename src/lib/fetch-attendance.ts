@@ -112,7 +112,8 @@ export async function fetchClassAbsenceDetail(
       cache: "no-store",
     });
     return res.ok ? ((await res.json()) as AbsenceDetailResult) : null;
-  } catch {
+  } catch (err) {
+    console.warn("[fetch-attendance] fetchClassAbsenceDetail failed:", err);
     return null;
   }
 }
@@ -139,7 +140,8 @@ export async function fetchClassReviewSummary(
       cache: "no-store",
     });
     return res.ok ? ((await res.json()) as ReviewSummaryResult) : null;
-  } catch {
+  } catch (err) {
+    console.warn("[fetch-attendance] fetchClassReviewSummary failed:", err);
     return null;
   }
 }

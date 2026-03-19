@@ -456,12 +456,14 @@ async function runAnalysis(
 
 // ===== POST: 分析入口（定时任务 or 管理员手动触发） =====
 export async function POST(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   // 鉴权：优先检查 cron secret，其次检查 ADMIN session
   const hasCronSecret = verifySecret(request);
   if (!hasCronSecret) {
     const session = await getServerSession(authOptions);
     if (!session?.user || session.user.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
   }
 
@@ -469,9 +471,6 @@ export async function POST(request: Request) {
   if (!process.env.DEEPSEEK_API_KEY) {
     return NextResponse.json({ error: "DEEPSEEK_API_KEY not configured" }, { status: 500 });
   }
-
-  const locale = await getLocale();
-  const t = createTranslator(locale, "api.errors");
 
   // 解析可选的 scopes 参数
   let requestedScopes: string[] | null = null;

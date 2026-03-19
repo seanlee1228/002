@@ -12,20 +12,22 @@ export async function GET(request: Request) {
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
+
+  const ip = getClientIP(request);
 
   try {
     const { searchParams } = new URL(request.url);
     const date = searchParams.get("date");
-    const module = searchParams.get("module"); // "DAILY" | "WEEKLY" | null
+    const moduleParam = searchParams.get("module"); // "DAILY" | "WEEKLY" | null
 
     const isGradeLeader = session.user.role === "GRADE_LEADER";
     const managedGrade = session.user.managedGrade;
 
     // 固定检查项
     const fixedWhere: Record<string, unknown> = { isDynamic: false };
-    if (module) fixedWhere.module = module;
+    if (moduleParam) fixedWhere.module = moduleParam;
 
     const fixedItems = await prisma.checkItem.findMany({
       where: fixedWhere,
@@ -36,7 +38,7 @@ export async function GET(request: Request) {
     // 动态检查项
     const dynamicWhere: Record<string, unknown> = { isDynamic: true };
     if (date) dynamicWhere.date = date;
-    if (module) dynamicWhere.module = module;
+    if (moduleParam) dynamicWhere.module = moduleParam;
     if (isGradeLeader && managedGrade != null) {
       dynamicWhere.OR = [{ targetGrade: null }, { targetGrade: managedGrade }];
     }
@@ -52,7 +54,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ fixedItems, dynamicItems });
   } catch (error) {
-    console.error("CheckItem list error:", error);
+    logError("获取检查项列表", session.user, error, ip);
     return NextResponse.json({ error: t("inspectionLoadFailed") }, { status: 500 });
   }
 }
@@ -63,10 +65,10 @@ export async function POST(request: Request) {
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
 
   const ip = getClientIP(request);

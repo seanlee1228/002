@@ -6,6 +6,7 @@ import { useLocale } from "@/components/locale-provider";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { TabPageSkeleton, ContentSkeleton } from "@/components/skeletons";
+import { getApiUrl } from "@/lib/api-url";
 import {
   Button,
   Card,
@@ -195,7 +196,7 @@ function SemesterScheduleTab({ readonly = false }: { readonly?: boolean }) {
   const fetchOverview = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const res = await fetch("/api/daily-plan/schedule-overview", {
+      const res = await fetch(getApiUrl("/api/daily-plan/schedule-overview"), {
         cache: "no-store",
         headers: { "Cache-Control": "no-cache" },
       });
@@ -213,7 +214,7 @@ function SemesterScheduleTab({ readonly = false }: { readonly?: boolean }) {
   const fetchAdjustSuggestions = useCallback(async () => {
     try {
       const currentWeekNum = overview?.currentWeek || 1;
-      const res = await fetch(`/api/daily-plan/week-recommend?week=${currentWeekNum}`);
+      const res = await fetch(getApiUrl(`/api/daily-plan/week-recommend?week=${currentWeekNum}`));
       if (res.ok) {
         const data = await res.json();
         setAdjustSuggestions(data.adjustSuggestions || []);
@@ -229,7 +230,7 @@ function SemesterScheduleTab({ readonly = false }: { readonly?: boolean }) {
   const handleAdoptSuggestion = async (suggestion: AdjustSuggestion) => {
     try {
       const newCategory = suggestion.type === "promote" ? "resident" : "rotating";
-      const res = await fetch(`/api/inspection/${suggestion.itemId}`, {
+      const res = await fetch(getApiUrl(`/api/inspection/${suggestion.itemId}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ planCategory: newCategory }),
@@ -246,7 +247,7 @@ function SemesterScheduleTab({ readonly = false }: { readonly?: boolean }) {
   // 打开常驻项维护弹窗
   const openResidentModal = async () => {
     try {
-      const res = await fetch("/api/inspection", { cache: "no-store" });
+      const res = await fetch(getApiUrl("/api/inspection"), { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         const items = (data.fixedItems || [])
@@ -296,7 +297,7 @@ function SemesterScheduleTab({ readonly = false }: { readonly?: boolean }) {
         // 跳过已经和目标一致的项
         if (item.planCategory === targetCategory) continue;
         updates.push(
-          fetch(`/api/inspection/${item.id}`, {
+          fetch(getApiUrl(`/api/inspection/${item.id}`), {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ planCategory: targetCategory }),
@@ -337,7 +338,7 @@ function SemesterScheduleTab({ readonly = false }: { readonly?: boolean }) {
       } else if (weekNum % 2 === 0 && overview?.weekSchedules.find((w) => w.week === weekNum - 1)) {
         weeks.unshift(weekNum - 1);
       }
-      const res = await fetch(`/api/daily-plan/week?week=${weeks.join(",")}`);
+      const res = await fetch(getApiUrl(`/api/daily-plan/week?week=${weeks.join(",")}`));
       if (res.ok) {
         const data = await res.json();
         setExpandedDays(data.days || []);
@@ -823,7 +824,7 @@ function WeeklyPlanTab({ readonly = false }: { readonly?: boolean }) {
 
   // 获取当前周
   useEffect(() => {
-    fetch("/api/daily-plan/schedule-overview")
+    fetch(getApiUrl("/api/daily-plan/schedule-overview"))
       .then((r) => r.json())
       .then((data) => {
         if (data.currentWeek) setCurrentWeek(data.currentWeek);
@@ -833,7 +834,7 @@ function WeeklyPlanTab({ readonly = false }: { readonly?: boolean }) {
 
   // 获取所有固定检查项（用于自定义选择）
   useEffect(() => {
-    fetch("/api/inspection")
+    fetch(getApiUrl("/api/inspection"))
       .then((r) => r.json())
       .then((data) => {
         if (data.fixedItems) {
@@ -849,8 +850,8 @@ function WeeklyPlanTab({ readonly = false }: { readonly?: boolean }) {
     setLoading(true);
     try {
       const [recRes, planRes] = await Promise.all([
-        fetch(`/api/daily-plan/week-recommend?week=${currentWeek}`),
-        fetch(`/api/daily-plan/week?week=${currentWeek}`),
+        fetch(getApiUrl(`/api/daily-plan/week-recommend?week=${currentWeek}`)),
+        fetch(getApiUrl(`/api/daily-plan/week?week=${currentWeek}`)),
       ]);
 
       if (recRes.ok) {
@@ -910,7 +911,7 @@ function WeeklyPlanTab({ readonly = false }: { readonly?: boolean }) {
     if (selectedItemIds.size === 0) return;
     setConfirming(true);
     try {
-      const res = await fetch("/api/daily-plan/confirm-week", {
+      const res = await fetch(getApiUrl("/api/daily-plan/confirm-week"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ week: currentWeek, checkItemIds: Array.from(selectedItemIds) }),
@@ -1235,7 +1236,7 @@ function DailyPlanTab({ readonly = false }: { readonly?: boolean }) {
     if (!date) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/daily-plan?date=${date}`);
+      const res = await fetch(getApiUrl(`/api/daily-plan?date=${date}`));
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || tc("loadFailed"));
@@ -1265,7 +1266,7 @@ function DailyPlanTab({ readonly = false }: { readonly?: boolean }) {
     if (!date) return;
     setSuggestLoading(true);
     try {
-      const res = await fetch(`/api/daily-plan/suggest?date=${date}`);
+      const res = await fetch(getApiUrl(`/api/daily-plan/suggest?date=${date}`));
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || t("suggestFailed"));
@@ -1322,7 +1323,7 @@ function DailyPlanTab({ readonly = false }: { readonly?: boolean }) {
 
     setSubmitLoading(true);
     try {
-      const res = await fetch("/api/daily-plan", {
+      const res = await fetch(getApiUrl("/api/daily-plan"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ date, checkItemIds: Array.from(selectedIds) }),
@@ -1345,7 +1346,7 @@ function DailyPlanTab({ readonly = false }: { readonly?: boolean }) {
     if (!addTitle.trim()) { showAlert("error", t("titleRequired")); return; }
     setAddSubmitting(true);
     try {
-      const res = await fetch("/api/inspection", {
+      const res = await fetch(getApiUrl("/api/inspection"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: addTitle.trim(), description: addDescription.trim() || undefined, date }),
@@ -1378,7 +1379,7 @@ function DailyPlanTab({ readonly = false }: { readonly?: boolean }) {
     if (!editItemId || !editTitle.trim()) { showAlert("error", t("titleRequired")); return; }
     setEditSubmitting(true);
     try {
-      const res = await fetch(`/api/inspection/${editItemId}`, {
+      const res = await fetch(getApiUrl(`/api/inspection/${editItemId}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: editTitle.trim(), description: editDescription.trim() || undefined }),
@@ -1410,7 +1411,7 @@ function DailyPlanTab({ readonly = false }: { readonly?: boolean }) {
     if (!deleteItemId) return;
     setDeleteSubmitting(true);
     try {
-      const res = await fetch(`/api/inspection/${deleteItemId}`, { method: "DELETE" });
+      const res = await fetch(getApiUrl(`/api/inspection/${deleteItemId}`), { method: "DELETE" });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || t("dynamicDeleteFailed"));

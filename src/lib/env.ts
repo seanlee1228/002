@@ -13,6 +13,8 @@ const REQUIRED_VARS = [
 const OPTIONAL_VARS = [
   { key: "DEEPSEEK_API_KEY", desc: "AI 分析功能" },
   { key: "AI_CRON_SECRET", desc: "AI 定时分析" },
+  { key: "ATTENDANCE_SYNC_URL", desc: "考勤系统同步（需与 ATTENDANCE_API_KEY 同时配置）" },
+  { key: "ATTENDANCE_API_KEY", desc: "考勤系统 API 密钥（需与 ATTENDANCE_SYNC_URL 同时配置）" },
 ] as const;
 
 export function validateEnv() {
@@ -30,6 +32,15 @@ export function validateEnv() {
     if (!process.env[key]) {
       console.warn(`[env] 未配置 ${key}，${desc}将不可用`);
     }
+  }
+
+  // 考勤同步：两者需同时配置，否则同步功能静默不可用
+  const hasSyncUrl = !!process.env.ATTENDANCE_SYNC_URL;
+  const hasApiKey = !!process.env.ATTENDANCE_API_KEY;
+  if (hasSyncUrl !== hasApiKey) {
+    console.warn(
+      "[env] ATTENDANCE_SYNC_URL 与 ATTENDANCE_API_KEY 需同时配置，考勤同步当前不可用"
+    );
   }
 
   console.log("[env] 环境变量校验通过");

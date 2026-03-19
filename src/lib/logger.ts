@@ -4,8 +4,8 @@ import path from "path";
 // 日志文件路径：项目根目录 system.log
 const LOG_FILE = path.join(process.cwd(), "system.log");
 
-// 敏感字段列表
-const SENSITIVE_FIELDS = ["password", "hashedPassword"];
+// 敏感字段列表（统一使用小写，方便与 key.toLowerCase() 比较）
+const SENSITIVE_FIELDS = ["password", "hashedpassword"];
 
 /**
  * 过滤敏感字段（如密码），替换为 [FILTERED]
@@ -110,7 +110,7 @@ export function logAuth(
  * 记录数据变更操作（增删改）
  */
 export function logDataChange(
-  action: "CREATE" | "UPDATE" | "DELETE" | "UPSERT" | "SOFT_DELETE",
+  action: "CREATE" | "UPDATE" | "DELETE" | "UPSERT" | "SOFT_DELETE" | "LOCK" | "UNLOCK",
   user: { name?: string | null; username?: string | null; role?: string | null },
   model: string,
   data: unknown,

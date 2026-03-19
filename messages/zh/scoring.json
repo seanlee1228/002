@@ -64,10 +64,15 @@
   "dismissError": "关闭",
   "retrySubmit": "重试",
   "lockedByHigher": "高权限锁定",
+  "lockedByOther": "{name} 已锁定",
+  "lockedBySelf": "已确认",
+  "lockedSuccess": "评分已确认锁定，同级别不可修改",
+  "saveAndLock": "确认提交（锁定）",
   "reviewed": "已审核",
   "scoredByInfo": "{name}（{role}）评分",
   "reviewedByInfo": "· {name} 审核修正",
   "originalScore": "原评分：{name}（{role}）{result}",
   "originalPassed": "达标",
-  "originalFailed": "不达标"
+  "originalFailed": "不达标",
+  "profileHintLenientShort": "近30天此项约 {rate}% 班级不达标，今天你这边尚未出现，建议适当从严一点。"
 }

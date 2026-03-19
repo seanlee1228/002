@@ -14,6 +14,7 @@ import {
 } from "@heroui/react";
 import { Search, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 
 interface ClassItem {
   id: string;
@@ -69,7 +70,7 @@ export default function AttendanceRecordsPage() {
 
   // 加载班级
   useEffect(() => {
-    fetch("/api/classes")
+    fetch(getApiUrl("/api/classes"))
       .then((r) => r.json())
       .then((data) => {
         if (data.classes) {
@@ -92,7 +93,7 @@ export default function AttendanceRecordsPage() {
         dateFrom,
         dateTo,
       });
-      const res = await fetch(`/api/attendance/records?${params}`);
+      const res = await fetch(getApiUrl(`/api/attendance/records?${params}`));
       if (res.ok) {
         const data = await res.json();
         setRecords(data.records || []);

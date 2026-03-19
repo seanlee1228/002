@@ -131,6 +131,16 @@ export interface DashboardData {
   classPassRateToday?: number;
   classPassRateWeek?: number;
   classWeekGrade?: "A" | "B" | "C" | null;
+  lenientTeacherItemCombos?: Array<{
+    teacherId: string;
+    teacherName: string;
+    managedGrade: number | null;
+    code: string | null;
+    title: string;
+    teacherFailRate: number;
+    teacherTotal: number;
+    schoolFailRate: number | null;
+  }>;
 }
 
 // 仪表盘视图组件通用 Props

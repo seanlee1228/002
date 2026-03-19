@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (session.user.role !== "ADMIN") {
     return NextResponse.json({ error: t("onlyAdminCreatePlan") }, { status: 403 });

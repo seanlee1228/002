@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3001";
 const SCREENSHOT_DIR = path.join(process.cwd(), "test-results", "grade-leader-screenshots");
 
 interface PageResult {
@@ -29,7 +29,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     const sidebarItems: string[] = [];
 
     // ----- 1. 登录 -----
-    await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
     await page.getByPlaceholder(/用户名|Username/).fill("grade1");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
     await page.getByRole("button", { name: /登\s*录|Sign in/ }).click();
@@ -49,7 +49,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     }
 
     // ----- 2. 仪表盘首屏截图 -----
-    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(3000);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "01-dashboard-top.png"), fullPage: false });
     const dashChecks: { name: string; ok: boolean; detail?: string }[] = [];
@@ -118,7 +118,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 4. /daily-plan 只读（无编辑/新建按钮） -----
-    await page.goto(`${BASE_URL}/daily-plan`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/daily-plan`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const noCreatePlan = (await page.getByRole("button", { name: /创建计划|新增计划|添加计划/ }).count()) === 0;
     const noAddDaily = (await page.getByRole("button", { name: /新增单日|创建单日/ }).count()) === 0;
@@ -136,7 +136,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 5. /inspection 可见 -----
-    await page.goto(`${BASE_URL}/inspection`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/inspection`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const inspVisible = (await page.getByText("固定检查项", { exact: false }).count()) > 0;
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "07-inspection.png"), fullPage: true });
@@ -149,7 +149,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 6. /scoring 仅本年级（一年级）班级 -----
-    await page.goto(`${BASE_URL}/scoring`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/scoring`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const has1Grade = (await page.getByText("1年级", { exact: false }).count()) > 0;
     const has2Grade = (await page.getByText("2年级", { exact: false }).count()) > 0;
@@ -168,7 +168,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 7. /scores 数据范围 -----
-    await page.goto(`${BASE_URL}/scores`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/scores`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const scoresTitle = (await page.getByText("成绩报表", { exact: false }).count()) > 0;
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "09-scores.png"), fullPage: true });
@@ -181,7 +181,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 8. /classes 仅本年级 -----
-    await page.goto(`${BASE_URL}/classes`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/classes`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const classes1 = (await page.getByText("1年级", { exact: false }).count()) > 0;
     const classesTitle = (await page.getByText("班级管理", { exact: false }).count()) > 0;
@@ -198,7 +198,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 9. /users 仅本年级 -----
-    await page.goto(`${BASE_URL}/users`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/users`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const usersTitle = (await page.getByText("用户管理", { exact: false }).count()) > 0;
     const users1Grade = (await page.getByText("1年级", { exact: false }).count()) > 0;
@@ -215,7 +215,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 10. /ai-panel 无权限 -----
-    await page.goto(`${BASE_URL}/ai-panel`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/ai-panel`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const aiNoAccess = (await page.getByText("仅管理员可访问", { exact: false }).count()) > 0;
     const aiNoContent = (await page.getByText("系统模组", { exact: false }).count()) === 0;
@@ -231,7 +231,7 @@ test.describe("GRADE_LEADER 年级负责人", () => {
     });
 
     // ----- 11. /server-monitor 无权限(重定向) -----
-    await page.goto(`${BASE_URL}/server-monitor`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/server-monitor`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2500);
     const smUrl = page.url();
     const smRedirected = !smUrl.includes("/server-monitor") || smUrl === `${BASE_URL}/` || smUrl === BASE_URL + "/";

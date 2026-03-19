@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 import {
   Button,
   Card,
@@ -171,7 +172,7 @@ export default function WeeklyReviewPage() {
       const params = new URLSearchParams();
       if (classId) params.set("classId", classId);
       params.set("week", week ?? weekTab);
-      const res = await fetch(`/api/weekly-review?${params.toString()}`);
+      const res = await fetch(getApiUrl(`/api/weekly-review?${params.toString()}`));
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || tc("loadFailed"));
@@ -285,7 +286,7 @@ export default function WeeklyReviewPage() {
         week: weekTab,
         grade: currentGrade,
       });
-      const res = await fetch(`/api/weekly-review/suggest?${params.toString()}`);
+      const res = await fetch(getApiUrl(`/api/weekly-review/suggest?${params.toString()}`));
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || t("aiGenerateFailed"));
@@ -338,7 +339,7 @@ export default function WeeklyReviewPage() {
     if (!selectedClass) return;
     setSubmitting(true);
     try {
-      const res = await fetch("/api/weekly-review", {
+      const res = await fetch(getApiUrl("/api/weekly-review"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ classId: selectedClass.id, records, week: weekTab }),

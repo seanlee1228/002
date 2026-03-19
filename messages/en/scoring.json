@@ -64,10 +64,15 @@
   "dismissError": "Dismiss",
   "retrySubmit": "Retry",
   "lockedByHigher": "Locked by higher authority",
+  "lockedByOther": "Locked by {name}",
+  "lockedBySelf": "Confirmed",
+  "lockedSuccess": "Scores confirmed and locked",
+  "saveAndLock": "Confirm & Lock",
   "reviewed": "Reviewed",
   "scoredByInfo": "Scored by {name} ({role})",
   "reviewedByInfo": "· Reviewed by {name}",
   "originalScore": "Original: {name} ({role}) {result}",
   "originalPassed": "Passed",
-  "originalFailed": "Failed"
+  "originalFailed": "Failed",
+  "profileHintLenientShort": "In the past 30 days about {rate}% of classes failed this item; today none in your scope did. Consider being slightly stricter."
 }

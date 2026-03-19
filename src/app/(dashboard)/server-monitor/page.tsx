@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 import {
   Card as HCard,
   CardBody as HCardBody,
@@ -206,7 +207,7 @@ export default function ServerMonitorPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/server-monitor");
+      const res = await fetch(getApiUrl("/api/server-monitor"));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setServerData(data);
@@ -227,7 +228,7 @@ export default function ServerMonitorPage() {
       if (logLevel !== "ALL") params.set("level", logLevel);
       if (logDateFrom) params.set("from", logDateFrom);
       if (logDateTo) params.set("to", logDateTo);
-      const res = await fetch(`/api/logs?${params.toString()}`);
+      const res = await fetch(getApiUrl(`/api/logs?${params.toString()}`));
       if (!res.ok) throw new Error();
       const json = await res.json();
       setLogs(Array.isArray(json.logs) ? json.logs : []);
@@ -254,7 +255,7 @@ export default function ServerMonitorPage() {
   const handleBackup = async (type: string) => {
     setBackingUp(type);
     try {
-      const res = await fetch("/api/server-monitor/backup", {
+      const res = await fetch(getApiUrl("/api/server-monitor/backup"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type }),
@@ -634,7 +635,7 @@ export default function ServerMonitorPage() {
                   {Object.entries(sd.database.stats).map(([table, count]) => (
                     <div key={table} className="bg-v-input rounded-xl p-3 text-center">
                       <p className="text-lg font-bold text-v-text1">{count.toLocaleString()}</p>
-                      <p className="text-xs text-v-text3">{t(`dbTable_${table}` as any)}</p>
+                      <p className="text-xs text-v-text3">{t(`dbTable_${table}` as `dbTable_${string}`)}</p>
                     </div>
                   ))}
                 </div>

@@ -1,9 +1,10 @@
 {
   "adminTitle": "管理仪表盘",
-  "gradeLeaderTitle": "{grade}年级仪表盘",
+  "gradeLeaderTitle": "{grade}仪表盘",
   "dutyTeacherTitle": "今日检查",
-  "dutyTeacherTitleWithGrade": "{grade}年级 · 今日检查",
+  "dutyTeacherTitleWithGrade": "{grade} · 今日检查",
   "classTeacherTitle": "班级达标情况",
+  "dualRoleTitle": "班级与检查工作台",
   "subjectTeacherTitle": "教学概览",
   "welcome": "{name}，欢迎回来",
   "todayCheckItems": "今日检查项",
@@ -196,5 +197,10 @@
   "gradeAiReportGenerating": "AI 正在生成日报...",
   "gradeAiReportCopied": "已复制到剪贴板",
   "gradeAiReportCopyBtn": "一键复制",
-  "gradeAiReportAutoGen": "自动生成"
+  "gradeAiReportAutoGen": "自动生成",
+  "lenientCombosTitle": "检查偏宽松雷达（值日老师 × 检查项）",
+  "lenientCombosDesc": "近30天内，以下组合在全校该项目不达标率较高时几乎从不扣分，用于提示可能存在的“形式主义式全绿”风险",
+  "lenientCombosEmpty": "暂无明显偏宽松的检查组合",
+  "lenientCombosTeacherLabel": "{name}（{grade}）",
+  "lenientCombosStats": "老师：{teacherRate}% / 全校：{schoolRate}% · {total} 记录"
 }

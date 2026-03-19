@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>班级常规管理检查系统 —— 管理者使用介绍</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text1: #0f172a;
+      --text2: #475569;
+      --text3: #64748b;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --gradient-start: #6366f1;
+      --gradient-end: #8b5cf6;
+      --pill-bg: #e0e7ff;
+      --safe: #22c55e;
+      --order: #f59e0b;
+      --habit: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text1);
+      line-height: 1.6;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 48px 0; }
+    h1 { font-size: 2rem; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.5rem; font-weight: 600; margin: 0 0 20px; color: var(--text1); }
+    h3 { font-size: 1.125rem; font-weight: 600; margin: 0 0 12px; color: var(--text1); }
+    p { margin: 0 0 12px; color: var(--text2); font-size: 0.9375rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .hero {
+      padding: 56px 0 64px;
+      background: linear-gradient(160deg, #eef2ff 0%, #f5f3ff 50%, #faf5ff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero .wrap { display: flex; align-items: center; gap: 48px; flex-wrap: wrap; }
+    .hero .text { flex: 1; min-width: 280px; }
+    .hero .sub { font-size: 1rem; color: var(--text2); margin-bottom: 20px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .pill {
+      display: inline-block;
+      padding: 8px 14px;
+      background: var(--pill-bg);
+      color: var(--gradient-start);
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .hero .img-wrap {
+      flex: 0 0 520px;
+      max-width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    }
+    .hero .img-wrap img { width: 100%; height: auto; display: block; }
+    .three-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 768px) { .three-cols { grid-template-columns: 1fr; } }
+    .col-card { padding: 20px; border-radius: 12px; text-align: center; }
+    .col-card.safe { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.25); }
+    .col-card.order { background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.25); }
+    .col-card.habit { background: rgba(6,182,212,.08); border: 1px solid rgba(6,182,212,.25); }
+    .col-card h3 { margin-bottom: 8px; }
+    .col-card p { font-size: 0.875rem; margin: 0; }
+    .sentence-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .sentence-cards { grid-template-columns: 1fr; } }
+    .sentence-card { padding: 20px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
+    .sentence-card strong { display: block; color: var(--primary); margin-bottom: 8px; font-size: 1rem; }
+    .sentence-card span { font-size: 0.875rem; color: var(--text2); }
+    .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 768px) { .two-cols { grid-template-columns: 1fr; } }
+    .section-img { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .section-img img { width: 100%; height: auto; display: block; }
+    .flow-bar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    .flow-bar span {
+      flex: 1; min-width: 80px; text-align: center; padding: 12px 8px;
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      border-radius: 10px; font-size: 0.875rem; font-weight: 500; color: var(--text1);
+    }
+    .role-block {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 32px;
+      align-items: start;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .role-block:last-of-type { border-bottom: none; }
+    @media (max-width: 900px) { .role-block { grid-template-columns: 1fr; } }
+    .role-block h2 { margin-bottom: 16px; }
+    .role-block .desc p { margin-bottom: 10px; }
+    .role-block .imgs { display: flex; flex-direction: column; gap: 12px; }
+    .role-block .imgs img { width: 100%; border-radius: 12px; border: 1px solid var(--border); }
+    .level-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 600px) { .level-cards { grid-template-columns: 1fr; } }
+    .level-card { padding: 16px; border-radius: 12px; }
+    .level-card.mild { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .level-card.normal { background: #fffbeb; border: 1px solid #fde68a; }
+    .level-card.severe { background: #fef2f2; border: 1px solid #fecaca; }
+    .level-card h4 { margin: 0 0 6px; font-size: 1rem; }
+    .level-card p { font-size: 0.8125rem; margin: 0; }
+    .cta-section {
+      padding: 56px 0;
+      text-align: center;
+      background: linear-gradient(160deg, #eef2ff 0%, #f5f3ff 100%);
+      border-radius: 0 0 24px 24px;
+    }
+    .cta-section h2 { font-size: 1.25rem; margin-bottom: 24px; color: var(--text1); }
+    .cta-section .buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .cta-section .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9375rem;
+    }
+    .cta-section .btn.outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+    .img-caption { font-size: 0.8125rem; color: var(--text3); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="wrap">
+        <div class="text">
+          <h1>班级常规管理检查系统</h1>
+          <p class="sub">—— 查的是「事」，不是「人」</p>
+          <p>面向全体老师的制度宣讲与系统介绍，统一标准、数据驱动、改进有据。</p>
+          <div class="pills">
+            <span class="pill">查的是事，不是人</span>
+            <span class="pill">同一把尺子，数据会说话</span>
+            <span class="pill">查是为了改，不是为了扣</span>
+          </div>
+        </div>
+        <div class="img-wrap">
+          <img src="../images/dashboard-overview.png" alt="仪表盘总览" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>一、常规管理是教育教学的「底座」</h2>
+      <p style="margin-bottom: 24px;">三条线：<strong>安全</strong>（课间、放学）、<strong>秩序</strong>（课前、课堂）、<strong>习惯</strong>（卫生、礼仪）。不是查人，是管事、保底线、促改进。</p>
+      <div class="three-cols">
+        <div class="col-card safe"><h3>安全</h3><p>课间、放学无奔跑追逐、攀爬栏杆等危险行为</p></div>
+        <div class="col-card order"><h3>秩序</h3><p>课前就座、课堂纪律、眼保健操与课间操</p></div>
+        <div class="col-card habit"><h3>习惯</h3><p>卫生、礼仪、路队与教室整理</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top: 0;">
+    <div class="container">
+      <h2>三句话理解这套系统</h2>
+      <div class="sentence-cards">
+        <div class="sentence-card"><strong>查的是事，不是人</strong><span>检查的是班级常规事项，不是针对个人。</span></div>
+        <div class="sentence-card"><strong>同一把尺子，数据会说话</strong><span>统一标准、量化记录，评价有据可查。</span></div>
+        <div class="sentence-card"><strong>查是为了改，不是为了扣</strong><span>检查→预警→干预→复盘，每一次检查都产生改进价值。</span></div>
+      </div>
+      <div style="max-width: 480px; margin-top: 24px;">
+        <div class="section-img"><img src="../images/dashboard-overview.png" alt="同一把尺子：仪表盘按统一标准汇总" /></div>
+        <p class="img-caption">同一把尺子，数据会说话 —— 仪表盘按统一标准汇总全校数据</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>二、我们检查什么：日评 + 周评</h2>
+      <p style="margin-bottom: 20px;"><strong>日评 9 项</strong>（D-1～D-9）：环境线（D-1/D-2）、教学秩序线（D-3/D-4/D-6/D-7）、安全文明线（D-5/D-8/D-9）。<strong>周评 5 项</strong>（W-1～W-5）：事件型（室外课缺勤、安全事故、学生冲突、家长投诉）+ 综合等级（W-5）。日评看过程，周评看结果。</p>
+      <div class="two-cols">
+        <div>
+          <div class="section-img"><img src="../images/scoring-page.png" alt="日常评分页：日评逐班逐项" /></div>
+          <p class="img-caption">日常评分页：当日检查计划与逐班逐项判定</p>
+        </div>
+        <div>
+          <div class="section-img"><img src="../images/weekly-review.png" alt="周评页：W-1～W-5 与建议等级" /></div>
+          <p class="img-caption">周评页：W-1～W-5 填写与系统建议等级</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>怎么安排检查：「少而准」、减负可持续</h2>
+      <p>每天只查 3～5 项，不 9 项全查。常驻项（最多 3 项）→ 轮换项（按周轮转）→ 动态临增项（阶段重点）。数据可驱动升降级，更科学、更省力。</p>
+      <div class="flow-bar">
+        <span>常驻项</span><span>轮换项</span><span>动态临增项</span>
+      </div>
+      <div style="max-width: 640px;">
+        <div class="section-img"><img src="../images/daily-plan.png" alt="检查计划：常驻/轮换/动态项排期" /></div>
+        <p class="img-caption">在检查计划中设置常驻/轮换/动态项，系统自动生成每日检查任务</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>三、评分逻辑：达标、不达标与周定级</h2>
+      <p><strong>达标</strong>：每项有量化标准，符合即达标。<strong>日评达标率</strong> = 达标项数 ÷ 当天被检查总项数。</p>
+      <h3 style="margin-top: 24px;">不达标分级：轻微 / 一般 / 严重</h3>
+      <div class="level-cards">
+        <div class="level-card mild"><h4>轻微</h4><p>偶发、可立即纠正（如少量纸屑、个别未就座）</p></div>
+        <div class="level-card normal"><h4>一般</h4><p>需班主任跟进（如多处脏污、课堂明显松散）</p></div>
+        <div class="level-card severe"><h4>严重</h4><p>需即时处理并上报（如攀爬栏杆、设备损坏）</p></div>
+      </div>
+      <p style="margin-top: 20px;"><strong>班级周定级（A/B/C）</strong>：由本周日评数据 + W-1～W-4 事件汇总得出，系统给出建议等级，主管确认或调整并说明理由。</p>
+      <div style="max-width: 560px; margin-top: 16px;">
+        <div class="section-img"><img src="../images/weekly-review.png" alt="周评：建议等级与评定说明" /></div>
+      </div>
+      <h3 style="margin-top: 28px;">数据五步闭环</h3>
+      <div class="flow-bar">
+        <span>记录</span><span>汇总</span><span>预警</span><span>干预</span><span>复盘</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;">
+        <div class="section-img"><img src="../images/scoring-page.png" alt="记录：值日当天录入" /></div>
+        <div class="section-img"><img src="../images/dashboard-overview.png" alt="汇总与预警" /></div>
+        <div class="section-img"><img src="../images/duty-history-profile.png" alt="复盘与校准" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>四、按角色：责任、赋能与关键页面</h2>
+
+      <div class="role-block">
+        <div class="desc">
+          <h2>值日老师</h2>
+          <p><strong>责任</strong>：看当日检查计划 → 按计划巡查各班 → 逐项判达标/不达标 → 不达标选严重程度并备注 → 当天 23:59 前录入。</p>
+          <p><strong>赋能</strong>：按标准判、不用拿捏松紧；任务清单清晰，减负；随机抽检提醒，避免「快速通过」式免检。</p>
+          <p><strong>你会看到的页面</strong>：今日检查计划、日常评分页（逐班逐项勾选）、值日历史/画像（个人达标率与全校对比，用于自我校准）。</p>
+        </div>
+        <div class="imgs">
+          <img src="../images/scoring-page.png" alt="值日老师：日常评分页" />
+          <img src="../images/duty-history-profile.png" alt="值日老师：值日历史画像" />
+        </div>
+      </div>
+
+      <div class="role-block">
+        <div class="desc">
+          <h2>主管（管理员 / 年级负责人）</h2>
+          <p><strong>责任</strong>：关注达标率/排名/预警/趋势；每周审核下周检查计划、完成周评（W-1～W-5）、关注调整建议。</p>
+          <p><strong>赋能</strong>：资源分配、制度调整、干预时机都有数据依据；评优、总结有据可查，更科学、更公平。</p>
+          <p><strong>你会看到的页面</strong>：检查计划（常驻+轮换+动态项排期）、周评页（系统建议等级，主管确认或调整）、仪表盘（达标率、预警班级、ABC 比例）。理想状态 A 约 40%～60%、B 约 30%～50%、C 低于 10%。</p>
+        </div>
+        <div class="imgs">
+          <img src="../images/daily-plan.png" alt="主管：检查计划" />
+          <img src="../images/dashboard-overview.png" alt="主管：仪表盘" />
+          <img src="../images/weekly-review.png" alt="主管：周评页" />
+        </div>
+      </div>
+
+      <div class="role-block">
+        <div class="desc">
+          <h2>班主任</h2>
+          <p><strong>责任</strong>：看本班达标率与等级、找薄弱项、定措施、跟踪效果。</p>
+          <p><strong>赋能</strong>：问题可定位到「哪一项、哪一天、什么程度」；整改后看数据是否好转，持续改进有据；与家长、年级沟通有数据支撑。</p>
+          <p><strong>你会看到的页面</strong>：成绩报表/班级视图 —— 本班本周达标率、等级、与上周对比；各检查项表现与趋势；周评评定说明。日评达标率 80% 以上为基本过关，70%～80% 为有明显薄弱，低于 70% 需系统性整改；周评 B 是健康常态；连续两周 C 才正式预警。</p>
+        </div>
+        <div class="imgs">
+          <img src="../images/scores-class-view.png" alt="班主任：成绩报表班级视图" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <h2>标准统一、责任清晰、减负增效、改进有据</h2>
+      <p style="margin-bottom: 16px;">制度手册与系统配套使用。如需实操培训，将按角色另行安排。</p>
+      <div class="buttons">
+        <a href="#" class="btn">配套制度手册</a>
+        <a href="#" class="btn outline">系统实操培训</a>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

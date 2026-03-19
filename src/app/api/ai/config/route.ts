@@ -23,14 +23,14 @@ function getModuleScopes(
 
 // ===== GET: 获取所有模组配置 =====
 export async function GET() {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
 
-  const locale = await getLocale();
   const tm = createTranslator(locale, "api.modules");
-  const t = createTranslator(locale, "api.errors");
   const ALL_MODULE_SCOPES = getModuleScopes(tm);
 
   try {
@@ -76,14 +76,14 @@ export async function GET() {
 
 // ===== PUT: 更新指定 scope 的配置 =====
 export async function PUT(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
 
-  const locale = await getLocale();
   const tm = createTranslator(locale, "api.modules");
-  const t = createTranslator(locale, "api.errors");
   const ALL_MODULE_SCOPES = getModuleScopes(tm);
 
   try {

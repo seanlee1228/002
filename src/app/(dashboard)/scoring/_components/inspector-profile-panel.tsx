@@ -20,6 +20,7 @@ export function InspectorProfilePanel({ profile, t }: { profile: InspectorProfil
       if (saved) {
         const parsed = JSON.parse(saved);
         const today = new Date().toLocaleDateString("en-CA");
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 挂载时从 localStorage 恢复折叠状态
         if (parsed.date === today) setCollapsed(parsed.collapsed);
       }
     } catch { /* ignore */ }

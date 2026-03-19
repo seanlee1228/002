@@ -6,25 +6,47 @@ import { logDataChange, logError, getClientIP } from "@/lib/logger";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 import { ensureWeekPlan } from "@/lib/schedule-generator";
 import { checkDeadline, getChinaToday, toChinaDateString } from "@/lib/deadline";
-import { getScoringAuthority } from "@/lib/permissions";
+import { canUserScore, getScoringAuthority, getUserScoringAuthority } from "@/lib/permissions";
+import { withGoldenSignals, recordWriteSegments } from "@/lib/metrics";
+import { CHECK_ITEM_FAIL_RATE_THRESHOLD_BY_CODE } from "./_lib/constants";
 
 // GET: 获取当日检查计划中的项目、班级列表、已有记录
-export async function GET() {
+async function getScoringHandler(request: Request) {
   const locale = await getLocale();
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
 
+  const ip = getClientIP(request);
   const today = getChinaToday();
 
   try {
     const isGradeLeader = session.user.role === "GRADE_LEADER";
     const isDutyTeacher = session.user.role === "DUTY_TEACHER";
-    const managedGrade = session.user.managedGrade;
-    const hasGradeFilter = (isGradeLeader || isDutyTeacher) && managedGrade != null;
-    const classWhere = hasGradeFilter ? { grade: managedGrade } : {};
+    const isClassTeacherScorer = session.user.role === "CLASS_TEACHER" && !!session.user.canScore;
+    let scopedGrade: number | null = null;
+
+    // 规则：
+    // - GRADE_LEADER / DUTY_TEACHER：按 managedGrade 限制
+    // - CLASS_TEACHER 且 canScore=true：优先 managedGrade；否则回退到其关联班级所在年级
+    if ((isGradeLeader || isDutyTeacher) && session.user.managedGrade != null) {
+      scopedGrade = session.user.managedGrade;
+    } else if (isClassTeacherScorer) {
+      if (session.user.managedGrade != null) {
+        scopedGrade = session.user.managedGrade;
+      } else if (session.user.classId) {
+        const selfClass = await prisma.class.findUnique({
+          where: { id: session.user.classId },
+          select: { grade: true },
+        });
+        scopedGrade = selfClass?.grade ?? null;
+      }
+    }
+
+    const hasGradeFilter = scopedGrade != null;
+    const classWhere = hasGradeFilter ? { grade: scopedGrade as number } : {};
 
     // 获取当日计划（含自动兜底）
     let plans = await prisma.dailyPlan.findMany({
@@ -83,7 +105,7 @@ export async function GET() {
     const checkItemMap = new Map<string, typeof plans[0]["items"][0]["checkItem"]>();
     for (const plan of plans) {
       // 如果用户有年级限制，只取 targetGrade=null 或匹配的计划
-      if (hasGradeFilter && plan.targetGrade != null && plan.targetGrade !== managedGrade) {
+      if (hasGradeFilter && plan.targetGrade != null && plan.targetGrade !== scopedGrade) {
         continue;
       }
       for (const item of plan.items) {
@@ -98,7 +120,7 @@ export async function GET() {
         date: today,
         isActive: true,
         ...(hasGradeFilter
-          ? { OR: [{ targetGrade: null }, { targetGrade: managedGrade }] }
+          ? { OR: [{ targetGrade: null }, { targetGrade: scopedGrade }] }
           : {}),
       },
     });
@@ -121,8 +143,9 @@ export async function GET() {
       where: {
         date: today,
         checkItem: { module: "DAILY" },
+        ...(hasGradeFilter ? { classId: { in: classes.map((c) => c.id) } } : {}),
       },
-      include: { checkItem: true },
+      include: { checkItem: true, class: true },
     });
     // 注：scoredByRole, scoredByName, reviewAction, reviewedByName, originalScoredByName
     // 等审计字段为 CheckRecord 表的标量字段，会自动包含在查询结果中
@@ -313,6 +336,74 @@ export async function GET() {
       console.error("Inspector profile computation error:", profileError);
     }
 
+    // ===== Check item profile (30-day vs today) =====
+    const itemStats30: Record<string, { code: string | null; title: string; total: number; failed: number }> = {};
+    const thirtyDaysAgoForItems = new Date();
+    thirtyDaysAgoForItems.setDate(thirtyDaysAgoForItems.getDate() - 30);
+    const thirtyDaysAgoForItemsStr = toChinaDateString(thirtyDaysAgoForItems);
+    const itemScopeFilter = hasGradeFilter ? { classId: { in: classes.map((c) => c.id) } } : {};
+    const itemRecords30 = await prisma.checkRecord.findMany({
+      where: {
+        date: { gte: thirtyDaysAgoForItemsStr },
+        checkItem: { module: "DAILY" },
+        ...itemScopeFilter,
+      },
+      include: { checkItem: { select: { code: true, title: true } } },
+    });
+    for (const r of itemRecords30) {
+      const code = r.checkItem.code ?? null;
+      if (!code) continue;
+      if (!itemStats30[code]) {
+        itemStats30[code] = { code, title: r.checkItem.title, total: 0, failed: 0 };
+      }
+      itemStats30[code].total++;
+      if (r.passed === false) itemStats30[code].failed++;
+    }
+
+    const todayItemStats: Record<string, { total: number; failed: number }> = {};
+    for (const r of records) {
+      const code = r.checkItem.code ?? null;
+      if (!code) continue;
+      if (!todayItemStats[code]) {
+        todayItemStats[code] = { total: 0, failed: 0 };
+      }
+      todayItemStats[code].total++;
+      if (r.passed === false) todayItemStats[code].failed++;
+    }
+
+    const itemProfiles = checkItems
+      .map((item) => {
+        const code = item.code;
+        if (!code) {
+          return null;
+        }
+        const s30 = itemStats30[code];
+        if (!s30 || s30.total === 0) {
+          return null;
+        }
+        const failRate30d = Math.round((s30.failed / s30.total) * 100);
+        const todayStats = todayItemStats[code] ?? { total: 0, failed: 0 };
+        const failRateToday = todayStats.total > 0 ? Math.round((todayStats.failed / todayStats.total) * 100) : 0;
+        const threshold = CHECK_ITEM_FAIL_RATE_THRESHOLD_BY_CODE[code] ?? null;
+
+        let level: "normal" | "lenient" | "strict" = "normal";
+        if (threshold != null && failRate30d >= threshold) {
+          if (todayStats.total > 0 && failRateToday === 0) {
+            level = "lenient";
+          }
+        }
+
+        return {
+          code,
+          title: item.title,
+          failRate30d,
+          threshold,
+          failRateToday,
+          level,
+        };
+      })
+      .filter(Boolean);
+
     return NextResponse.json({
       date: today,
       classes: scoringData,
@@ -320,29 +411,29 @@ export async function GET() {
       hasPlan: plans.length > 0,
       planSource,
       inspectorProfile,
+      itemProfiles,
     });
   } catch (error) {
-    console.error("Scoring GET error:", error);
+    logError("获取评分数据", session.user, error, ip);
     return NextResponse.json({ error: t("scoringLoadFailed") }, { status: 500 });
   }
 }
+export const GET = withGoldenSignals("api.scoring.get", getScoringHandler);
 
 // POST: 提交日评检查记录（达标/不达标）
-export async function POST(request: Request) {
+async function postScoringHandler(request: Request) {
+  const t0 = Date.now();
   const locale = await getLocale();
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  if (
-    session.user.role !== "ADMIN" &&
-    session.user.role !== "GRADE_LEADER" &&
-    session.user.role !== "DUTY_TEACHER"
-  ) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
 
+  if (!canUserScore(session.user)) {
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
+  }
+  const t1 = Date.now();
   const ip = getClientIP(request);
 
   try {
@@ -387,15 +478,47 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t("sessionExpired") }, { status: 401 });
     }
 
-    // 年级权限检查
-    if (
+    // 年级 / 班级权限检查
+    const targetClass = await prisma.class.findUnique({ where: { id: classId } });
+    if (!targetClass) {
+      return NextResponse.json({ error: t("classNotFound") }, { status: 404 });
+    }
+
+    if (session.user.role === "ADMIN") {
+      // ADMIN 可对任意班级打分
+    } else if (
       (session.user.role === "GRADE_LEADER" || session.user.role === "DUTY_TEACHER") &&
       session.user.managedGrade != null
     ) {
-      const targetClass = await prisma.class.findUnique({ where: { id: classId } });
-      if (!targetClass || targetClass.grade !== session.user.managedGrade) {
+      // 年级负责人 / 值日老师：仅限自己负责年级
+      if (targetClass.grade !== session.user.managedGrade) {
         return NextResponse.json({ error: t("onlyOwnGradeScoring") }, { status: 403 });
       }
+    } else if (session.user.role === "CLASS_TEACHER") {
+      // canScore 的班主任：若配置了 managedGrade，则按该年级限制；
+      // 否则按“本人关联班级所在年级”限制（返回到班级所在年级组）
+      if (session.user.canScore) {
+        if (session.user.managedGrade != null) {
+          if (targetClass.grade !== session.user.managedGrade) {
+            return NextResponse.json({ error: t("onlyOwnGradeScoring") }, { status: 403 });
+          }
+        } else if (session.user.classId) {
+          const selfClass = await prisma.class.findUnique({
+            where: { id: session.user.classId },
+            select: { grade: true },
+          });
+          if (!selfClass || targetClass.grade !== selfClass.grade) {
+            return NextResponse.json({ error: t("onlyOwnGradeScoring") }, { status: 403 });
+          }
+        } else {
+          return NextResponse.json({ error: t("onlyOwnGradeScoring") }, { status: 403 });
+        }
+      } else {
+        return NextResponse.json({ error: t("forbidden") }, { status: 403 });
+      }
+    } else {
+      // 其他角色需通过 canUserScore 检查，上面已拦截，这里兜底
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
     const today = getChinaToday();
@@ -405,11 +528,12 @@ export async function POST(request: Request) {
     if (!deadline.allowed) {
       return NextResponse.json({ error: t("dailyScoringExpired") }, { status: 403 });
     }
+    const t2 = Date.now();
 
-    const myAuthority = getScoringAuthority(session.user.role);
+    const myAuthority = getUserScoringAuthority(session.user);
     const myId = session.user.id;
     const myRole = session.user.role;
-    const myName = session.user.name;
+    const myName = session.user.name ?? "";
 
     // 批量查询已有记录，用于权限判断
     const checkItemIds = recordInputs.map((r) => r.checkItemId);
@@ -424,11 +548,19 @@ export async function POST(request: Request) {
       existingRecords.map((r) => [r.checkItemId, r])
     );
 
-    // 检查是否有低权限覆盖高权限的冲突
+    // 检查锁定状态和权限冲突
     const blockedItems: string[] = [];
     for (const r of recordInputs) {
       const existing = existingMap.get(r.checkItemId);
       if (!existing) continue;
+      // 已锁定的记录：只有更高权限能覆盖
+      if (existing.lockedAt != null && myId !== existing.scoredById) {
+        const existingAuthority = getScoringAuthority(existing.scoredByRole ?? "DUTY_TEACHER");
+        if (myAuthority <= existingAuthority) {
+          blockedItems.push(r.checkItemId);
+          continue;
+        }
+      }
       const existingAuthority = getScoringAuthority(existing.scoredByRole ?? "DUTY_TEACHER");
       // 低权限不可覆盖高权限（非本人）
       if (myAuthority < existingAuthority && myId !== existing.scoredById) {
@@ -548,8 +680,41 @@ export async function POST(request: Request) {
     }
 
     if (operations.length > 0) {
-      await prisma.$transaction(operations);
+      const results = await prisma.$transaction(operations);
+
+      // 写入审计日志（异步批量，不阻塞响应）
+      const auditOps = [];
+      let resultIdx = 0;
+      for (const r of recordInputs) {
+        if (blockedItems.includes(r.checkItemId)) continue;
+        const existing = existingMap.get(r.checkItemId);
+        const result = results[resultIdx++] as { id: string };
+        auditOps.push(
+          prisma.scoreAuditLog.create({
+            data: {
+              checkRecordId: result.id,
+              classId,
+              date: today,
+              checkItemId: r.checkItemId,
+              action: existing ? "UPDATE" : "CREATE",
+              previousPassed: existing?.passed ?? null,
+              previousSeverity: existing?.severity ?? null,
+              previousOptionValue: existing?.optionValue ?? null,
+              newPassed: r.passed,
+              newSeverity: r.passed ? null : (r.severity ?? null),
+              newOptionValue: null,
+              operatorId: myId,
+              operatorName: myName,
+              operatorRole: myRole,
+            },
+          })
+        );
+      }
+      if (auditOps.length > 0) {
+        prisma.$transaction(auditOps).catch((e) => console.error("审计日志写入失败:", e));
+      }
     }
+    const t3 = Date.now();
 
     logDataChange("UPSERT", session.user, "CheckRecord", {
       classId,
@@ -560,6 +725,11 @@ export async function POST(request: Request) {
       records: recordInputs,
     }, ip);
 
+    recordWriteSegments("api.scoring.post", {
+      authMs: t1 - t0,
+      validateMs: t2 - t1,
+      dbMs: t3 - t2,
+    });
     return NextResponse.json({
       success: true,
       skippedCount,
@@ -570,3 +740,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: t("scoringSubmitFailed") }, { status: 500 });
   }
 }
+export const POST = withGoldenSignals("api.scoring.post", postScoringHandler);

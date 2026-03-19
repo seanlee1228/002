@@ -16,6 +16,7 @@ import {
 import { Download, Loader2, RefreshCw, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TablePageSkeleton } from "@/components/skeletons";
+import { getApiUrl } from "@/lib/api-url";
 
 interface LogItem {
   timestamp?: string;
@@ -57,7 +58,7 @@ export default function LogsPage() {
       if (level !== "ALL") params.set("level", level);
       if (dateFrom) params.set("from", dateFrom);
       if (dateTo) params.set("to", dateTo);
-      const res = await fetch(`/api/logs?${params.toString()}`);
+      const res = await fetch(getApiUrl(`/api/logs?${params.toString()}`));
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || tc("loadFailed"));

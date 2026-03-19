@@ -34,6 +34,7 @@ import type { Period, Scope, ClassSummary, SummaryData, DetailData, ClassItem } 
 import { DetailView } from "./_components/detail-view";
 import { WeeklySummary } from "./_components/weekly-summary";
 import { TablePageSkeleton } from "@/components/skeletons";
+import { getApiUrl } from "@/lib/api-url";
 
 export default function ScoresPage() {
   const t = useTranslations("scores");
@@ -68,7 +69,7 @@ export default function ScoresPage() {
   useEffect(() => {
     if (status !== "authenticated") return;
     if (isAdmin || isGradeLeader || isDutyTeacher) {
-      fetch("/api/classes")
+      fetch(getApiUrl("/api/classes"))
         .then((res) => res.json())
         .then((data) => {
           const list = data?.classes ? data.classes : Array.isArray(data) ? data : [];
@@ -88,7 +89,7 @@ export default function ScoresPage() {
       setError(null);
       try {
         const params = new URLSearchParams({ classId: session.user.classId, period });
-        const res = await fetch(`/api/scores/detail?${params}`);
+        const res = await fetch(getApiUrl(`/api/scores/detail?${params}`));
         if (!res.ok) throw new Error(tc("loadFailed"));
         const json = await res.json();
         setDetailData(json);
@@ -106,7 +107,7 @@ export default function ScoresPage() {
       setError(null);
       try {
         const params = new URLSearchParams({ classId, period });
-        const res = await fetch(`/api/scores/detail?${params}`);
+        const res = await fetch(getApiUrl(`/api/scores/detail?${params}`));
         if (!res.ok) throw new Error(tc("loadFailed"));
         const json = await res.json();
         setDetailData(json);
@@ -124,7 +125,7 @@ export default function ScoresPage() {
     try {
       const params = new URLSearchParams({ scope, period });
       if (scope === "grade") params.set("grade", gradeFilter);
-      const res = await fetch(`/api/scores?${params}`);
+      const res = await fetch(getApiUrl(`/api/scores?${params}`));
       if (!res.ok) throw new Error(tc("loadFailed"));
       const json = await res.json();
       setSummaryData(json);
@@ -146,7 +147,7 @@ export default function ScoresPage() {
     setDetailData(null);
     try {
       const params = new URLSearchParams({ classId: targetClassId, period });
-      const res = await fetch(`/api/scores/detail?${params}`);
+      const res = await fetch(getApiUrl(`/api/scores/detail?${params}`));
       if (!res.ok) throw new Error(tc("loadFailed"));
       const json = await res.json();
       setDetailData(json);

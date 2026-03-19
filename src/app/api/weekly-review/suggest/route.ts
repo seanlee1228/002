@@ -56,7 +56,7 @@ export async function GET(request: Request) {
   const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (session.user.role !== "ADMIN" && session.user.role !== "GRADE_LEADER") {
     return NextResponse.json({ error: t("insufficientPermission") }, { status: 403 });

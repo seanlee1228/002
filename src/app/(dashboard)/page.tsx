@@ -14,7 +14,9 @@ import { AdminView } from "./_components/admin-view";
 import { GradeLeaderView } from "./_components/grade-leader-view";
 import { DutyTeacherView } from "./_components/duty-teacher-view";
 import { ClassTeacherView } from "./_components/class-teacher-view";
+import { DualRoleView } from "./_components/dual-role-view";
 import { PageSkeleton } from "@/components/skeletons";
+import { getApiUrl } from "@/lib/api-url";
 
 export default function DashboardPage() {
   const { data: session, status } = useSession();
@@ -42,7 +44,7 @@ export default function DashboardPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch("/api/scores/dashboard");
+        const res = await fetch(getApiUrl("/api/scores/dashboard"));
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
           throw new Error(errData.error || tc("loadFailed"));
@@ -105,13 +107,21 @@ export default function DashboardPage() {
           <LayoutDashboard className="h-7 w-7 text-blue-400" />
           {role === "ADMIN" && t("adminTitle")}
           {role === "GRADE_LEADER" &&
-            t("gradeLeaderTitle", { grade: session?.user?.managedGrade ?? "" })}
+            t("gradeLeaderTitle", {
+              grade:
+                session?.user?.managedGrade != null
+                  ? tc(`gradeNames.${session.user.managedGrade}`)
+                  : "",
+            })}
           {role === "DUTY_TEACHER" &&
             (session?.user?.managedGrade
-              ? t("dutyTeacherTitleWithGrade", { grade: session.user.managedGrade })
+              ? t("dutyTeacherTitleWithGrade", {
+                  grade: tc(`gradeNames.${session.user.managedGrade}`),
+                })
               : t("dutyTeacherTitle"))}
-          {role === "CLASS_TEACHER" && t("classTeacherTitle")}
-          {role === "SUBJECT_TEACHER" && t("subjectTeacherTitle")}
+          {role === "CLASS_TEACHER" &&
+            (session?.user?.canScore ? t("dualRoleTitle") : t("classTeacherTitle"))}
+          {/* SUBJECT_TEACHER now managed in attendance-system */}
         </h1>
         <p className="text-v-text3 mt-1">{t("welcome", { name: session?.user?.name ?? "" })}</p>
       </div>
@@ -120,8 +130,9 @@ export default function DashboardPage() {
       {role === "ADMIN" && <AdminView {...viewProps} />}
       {role === "GRADE_LEADER" && <GradeLeaderView {...viewProps} />}
       {role === "DUTY_TEACHER" && <DutyTeacherView {...viewProps} />}
-      {role === "CLASS_TEACHER" && <ClassTeacherView {...viewProps} />}
-      {role === "SUBJECT_TEACHER" && <ClassTeacherView {...viewProps} />}
+      {role === "CLASS_TEACHER" && session?.user?.canScore && <DualRoleView {...viewProps} />}
+      {role === "CLASS_TEACHER" && !session?.user?.canScore && <ClassTeacherView {...viewProps} />}
+      {/* SUBJECT_TEACHER view removed — teachers use attendance-system */}
     </div>
   );
 }

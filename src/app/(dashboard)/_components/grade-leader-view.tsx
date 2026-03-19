@@ -50,6 +50,7 @@ import type { DashboardViewProps } from "../_lib/types";
 import type { ReviewSummaryResult } from "@/lib/fetch-attendance";
 import { buildWeeklyTrendOption, buildTrendComparisonOption } from "../_lib/chart-options";
 import { StatCard, StatCardSkeleton, CardSkeleton, ChartSkeleton, tipClass, getItemTitle } from "./dashboard-shared";
+import { getApiUrl } from "@/lib/api-url";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
 
@@ -85,7 +86,7 @@ export function GradeLeaderView({ data, loading }: DashboardViewProps) {
     setAttendanceLoading(true);
     setAttendanceError(null);
     try {
-      const res = await fetch(`/api/attendance/overview?range=${range}`);
+      const res = await fetch(getApiUrl(`/api/attendance/overview?range=${range}`));
       if (!res.ok) throw new Error("fetch_failed");
       const json = await res.json();
       setAttendanceData({

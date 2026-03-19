@@ -150,7 +150,7 @@ graph TB
     end
 
     Browser --> Nginx
-    Nginx -->|"127.0.0.1:3000"| NextApp
+    Nginx -->|"127.0.0.1:3001"| NextApp
     NextApp --> AppRouter
     NextApp --> APIRoutes
     APIRoutes --> Middleware
@@ -414,23 +414,19 @@ erDiagram
 | 项目 | 说明 |
 |------|------|
 | **服务器** | 阿里云 ECS（Alibaba Cloud Linux 3） |
-| **IP** | 8.145.51.48 |
+| **IP / 域名** | 8.145.51.48（域名：score.teach.ltd） |
 | **管理面板** | 宝塔 Linux 面板 9.2.0（端口 8888） |
 | **项目路径** | `/www/wwwroot/scoring-system/` |
 | **进程管理** | PM2（进程名 `scoring-system`） |
-| **反向代理** | Nginx → 127.0.0.1:3000 |
+| **应用端口** | 3001（本仓库评分系统固定监听） |
+| **反向代理** | Nginx（score.teach.ltd vhost）→ 127.0.0.1:3001 |
 | **数据库** | SQLite，生产文件 `prisma/prod.db` |
 
 ### 3.2 部署流程
 
-使用项目根目录的 `deploy.sh` 脚本一键部署：
+推荐使用 **SSH 一键部署**（本机项目根执行 `npm run deploy:ssh`，可带 `DEPLOY_SSH_KEY=...`）。完整步骤与可选方式见 [docs/deploy-steps.md](deploy-steps.md)。
 
-```bash
-# 在本地项目根目录执行
-expect deploy.sh
-```
-
-**部署流程**：
+**部署流程概要**：
 
 1. 打包本地代码（排除 node_modules、.env、*.db）
 2. 上传到服务器 `/www/wwwroot/scoring-system/`
@@ -510,7 +506,7 @@ pm2 monit
 系统提供 `/api/health` 端点用于健康监测：
 
 ```bash
-curl http://8.145.51.48/api/health
+curl http://score.teach.ltd/api/health
 ```
 
 ### 3.6 启动时环境校验
@@ -782,7 +778,7 @@ export function MyComponent() {
 |--------|------|--------|
 | `DATABASE_URL` | SQLite 数据库路径 | `file:./prod.db` |
 | `NEXTAUTH_SECRET` | NextAuth 加密密钥 | 随机字符串 |
-| `NEXTAUTH_URL` | 应用 URL | `http://8.145.51.48` |
+| `NEXTAUTH_URL` | 应用 URL | `http://score.teach.ltd` |
 
 ### 可选变量
 

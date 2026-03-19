@@ -18,6 +18,7 @@ import {
 } from "@heroui/react";
 import { ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import type { WeeklyClassSummary, WeeklyClassDetail, DayItemRecord } from "../_lib/types";
+import { getApiUrl } from "@/lib/api-url";
 
 // 等级颜色映射
 const GRADE_CHIP_STYLES: Record<string, { base: string; content: string }> = {
@@ -48,7 +49,7 @@ export function ClassScoreCard({ cls, weekKey }: ClassScoreCardProps) {
     if (!detail) {
       setLoading(true);
       try {
-        const res = await fetch(`/api/scores/weekly-summary?week=${weekKey}&classId=${cls.classId}`);
+        const res = await fetch(getApiUrl(`/api/scores/weekly-summary?week=${weekKey}&classId=${cls.classId}`));
         if (res.ok) {
           setDetail(await res.json());
         }

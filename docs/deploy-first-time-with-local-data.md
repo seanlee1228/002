@@ -30,8 +30,10 @@
 在**本机**项目根目录执行：
 
 ```bash
-expect deploy.sh
+npm run deploy:ssh
 ```
+
+（可带 `DEPLOY_SSH_KEY=...` 免密。详见 [docs/deploy-steps.md](deploy-steps.md)。）
 
 会完成：上传代码（不含 .db/.env）→ 服务器备份数据库 → 解压 → 安装依赖 → 构建 → 重启 PM2。
 
@@ -82,7 +84,7 @@ npm run data:clear-seed
 
 ## 五、检查
 
-- 访问 http://8.145.51.48（或你的域名），用本地导出的账号密码登录。
+- 访问 http://score.teach.ltd，用本地导出的账号密码登录。
 - 在用户管理、班级管理中确认班级与用户与本地一致。
 
 ---
@@ -92,7 +94,7 @@ npm run data:clear-seed
 | 顺序 | 位置   | 操作 |
 |------|--------|------|
 | 1    | 本机   | `npm run data:export` |
-| 2    | 本机/服务器 | **先部署代码**：本机 `expect deploy.sh` **或** 服务器 `./scripts/server-deploy.sh`（需先 git push） |
+| 2    | 本机/服务器 | **先部署代码**：本机 `npm run deploy:ssh` **或** 服务器 `./scripts/server-deploy.sh`（需先 git push） |
 | 3    | 服务器 | `cd /www/wwwroot/scoring-system && npm run data:clear-seed` |
 | 4    | 本机   | 将 `data/classes-users.json` 上传到服务器 `data/` 目录 |
 | 5    | 服务器 | `cd /www/wwwroot/scoring-system && npm run data:import` |

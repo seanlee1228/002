@@ -5,17 +5,16 @@ import { prisma } from "@/lib/prisma";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 
 export async function GET(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
 
   if (session.user.role !== "DUTY_TEACHER") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
-
-  const locale = await getLocale();
-  const t = createTranslator(locale, "api.errors");
 
   const teacherId = session.user.id;
   const url = new URL(request.url);

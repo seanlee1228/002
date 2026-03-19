@@ -28,6 +28,7 @@ import dynamic from "next/dynamic";
 import { useChartTheme } from "@/lib/echarts-theme";
 import type { DashboardViewProps } from "../_lib/types";
 import { StatCard, StatCardSkeleton, CardSkeleton, ChartSkeleton, getItemTitle } from "./dashboard-shared";
+import { getApiUrl } from "@/lib/api-url";
 import type { AbsenceDetailResult, ReviewSummaryResult } from "@/lib/fetch-attendance";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
@@ -59,7 +60,7 @@ export function ClassTeacherView({ data, loading }: DashboardViewProps) {
     setAttendanceLoading(true);
     setAttendanceError(null);
     try {
-      const res = await fetch(`/api/attendance/class-summary?range=${range}`);
+      const res = await fetch(getApiUrl(`/api/attendance/class-summary?range=${range}`));
       if (!res.ok) throw new Error("fetch_failed");
       const json = await res.json();
       setAttendanceData({

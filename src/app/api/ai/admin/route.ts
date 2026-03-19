@@ -6,13 +6,12 @@ import { subDays, format } from "date-fns";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 
 export async function GET(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   const locale = await getLocale();
   const t = createTranslator(locale, "api.errors");
+  const session = await getServerSession(authOptions);
+  if (!session?.user || session.user.role !== "ADMIN") {
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
+  }
 
   const { searchParams } = new URL(request.url);
   const mode = searchParams.get("mode") || "status";

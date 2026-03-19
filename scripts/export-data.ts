@@ -1,6 +1,6 @@
 #!/usr/bin/env npx tsx
 /**
- * 导出班级、用户数据到 JSON，用于同步到服务器
+ * 导出基础数据：班级、用户、固定检查项到 JSON，用于同步到服务器
  * 用法: npm run data:export
  * 输出: data/classes-users.json（不入库，已加入 .gitignore）
  */
@@ -23,16 +23,27 @@ async function main() {
       id: true,
       name: true,
       username: true,
-      password: true,
       role: true,
       classId: true,
       managedGrade: true,
     },
   });
 
-  // 建立 classId -> { grade, section } 映射，便于导入时按年级班级查找
-  const classMap = new Map(classes.map((c) => [c.id, { grade: c.grade, section: c.section }]));
+  const checkItems = await prisma.checkItem.findMany({
+    where: { isDynamic: false },
+    orderBy: [{ module: "asc" }, { sortOrder: "asc" }],
+    select: {
+      code: true,
+      module: true,
+      title: true,
+      description: true,
+      sortOrder: true,
+      isActive: true,
+      planCategory: true,
+    },
+  });
 
+  const classMap = new Map(classes.map((c) => [c.id, { grade: c.grade, section: c.section }]));
   const usersWithClassRef = users.map((u) => {
     const ref = u.classId ? classMap.get(u.classId) : null;
     return {
@@ -45,6 +56,7 @@ async function main() {
     exportedAt: new Date().toISOString(),
     classes,
     users: usersWithClassRef,
+    checkItems,
   };
 
   const dir = path.join(process.cwd(), "data");
@@ -55,6 +67,7 @@ async function main() {
   console.log(`✅ 导出完成: ${file}`);
   console.log(`   班级: ${classes.length} 个`);
   console.log(`   用户: ${users.length} 个`);
+  console.log(`   固定检查项: ${checkItems.length} 个`);
 }
 
 main()

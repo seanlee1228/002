@@ -14,6 +14,9 @@ model User {
   password String
   role     String @default("CLASS_TEACHER")
 
+  // 是否具备打分权限（用于支持“班主任+检查人员”双重身份）
+  canScore Boolean @default(false)
+
   classId      String?
   class        Class?  @relation("ClassTeacher", fields: [classId], references: [id])
   managedGrade Int?    // 年级负责人/值日教师负责的年级 (1/2/3...)
@@ -158,10 +161,47 @@ model CheckRecord {
   reviewedAt     DateTime?
   reviewAction   String?  // "approved" | "revised" | null
 
+  // 锁定状态（评分确认后锁定，同级别不可再改）
+  lockedAt       DateTime?
+  lockedById     String?
+  lockedByName   String?
+
+  auditLogs      ScoreAuditLog[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([classId, checkItemId, date])
+}
+
+// 评分审计日志（只增不改，完整修改链）
+model ScoreAuditLog {
+  id              String   @id @default(cuid())
+  checkRecordId   String
+  checkRecord     CheckRecord @relation(fields: [checkRecordId], references: [id], onDelete: Cascade)
+  classId         String
+  date            String
+  checkItemId     String
+  action          String   // "CREATE" | "UPDATE" | "LOCK" | "UNLOCK"
+
+  // 修改前的值（CREATE 时为空）
+  previousPassed   Boolean?
+  previousSeverity String?
+  previousOptionValue String?
+
+  // 修改后的值
+  newPassed        Boolean?
+  newSeverity      String?
+  newOptionValue   String?
+
+  operatorId       String
+  operatorName     String
+  operatorRole     String
+
+  createdAt        DateTime @default(now())
+
+  @@index([checkRecordId])
+  @@index([classId, date])
 }
 
 model Semester {

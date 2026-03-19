@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3001";
 const SCREENSHOT_DIR = path.join(process.cwd(), "test-results", "admin-dashboard-screenshots");
 
 interface CheckResult {
@@ -24,7 +24,7 @@ test.describe("ADMIN 仪表盘", () => {
     const results: CheckResult[] = [];
 
     // 1. 导航到登录页
-    await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "01-login.png"), fullPage: true });
     results.push({ name: "登录页加载", ok: true, detail: "已截图 01-login.png" });
@@ -36,7 +36,8 @@ test.describe("ADMIN 仪表盘", () => {
     await page.waitForURL(/\/(\?.*)?$/, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(2500);
     const afterLoginUrl = page.url();
-    const loginOk = afterLoginUrl.replace(/\?.*$/, "").endsWith("/") && !afterLoginUrl.includes("/login");
+    const pathOnly = afterLoginUrl.replace(/\?.*$/, "");
+    const loginOk = !afterLoginUrl.includes("/login") && (pathOnly.endsWith("/") || pathOnly === BASE_URL);
     results.push({ name: "登录跳转仪表盘", ok: loginOk, detail: afterLoginUrl });
     if (!loginOk) {
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, "02-after-login-fail.png"), fullPage: true });

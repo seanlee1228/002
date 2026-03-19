@@ -1,5 +1,7 @@
 {
   "errors": {
+    "unauthorized": "Unauthorized",
+    "forbidden": "Forbidden",
     "sessionExpired": "Session expired, please log in again",
     "scoringLoadFailed": "Failed to load scoring data",
     "invalidClassId": "Invalid class ID format",

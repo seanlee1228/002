@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { isManagerRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { getLocale, createTranslator } from "@/lib/server-i18n";
 import {
   mapClassForAttendance,
   mapUserForAttendance,
@@ -10,12 +11,14 @@ import {
 } from "@/lib/sync-attendance";
 
 export async function POST() {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (!isManagerRole(session.user.role)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
 
   const [classes, users] = await Promise.all([
@@ -25,7 +28,7 @@ export async function POST() {
     prisma.user.findMany({
       where: {
         role: {
-          in: ["ADMIN", "GRADE_LEADER", "DUTY_TEACHER", "CLASS_TEACHER", "SUBJECT_TEACHER"],
+          in: ["ADMIN", "GRADE_LEADER", "DUTY_TEACHER", "CLASS_TEACHER"],
         },
       },
       orderBy: [{ role: "asc" }, { name: "asc" }],

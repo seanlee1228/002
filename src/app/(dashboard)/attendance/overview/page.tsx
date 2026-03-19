@@ -17,6 +17,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 
 interface OverviewData {
   date: string;
@@ -45,7 +46,7 @@ export default function AttendanceOverviewPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/attendance/overview");
+      const res = await fetch(getApiUrl("/api/attendance/overview"));
       if (res.ok) {
         setData(await res.json());
       }

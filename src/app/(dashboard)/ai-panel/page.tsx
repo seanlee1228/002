@@ -27,6 +27,7 @@ import {
 import { useChartTheme } from "@/lib/echarts-theme";
 import { useLocale } from "@/components/locale-provider";
 import { PageSkeleton } from "@/components/skeletons";
+import { getApiUrl } from "@/lib/api-url";
 import {
   Brain,
   RefreshCw,
@@ -188,14 +189,14 @@ export default function AiPanelPage() {
   // ===== Data fetching =====
   const fetchStatus = useCallback(async () => {
     try {
-      const res = await fetch("/api/ai/admin?mode=status");
+      const res = await fetch(getApiUrl("/api/ai/admin?mode=status"));
       if (res.ok) setStatusData(await res.json());
     } catch { /* ignore */ }
   }, []);
 
   const fetchHistory = useCallback(async () => {
     try {
-      const res = await fetch("/api/ai/admin?mode=history");
+      const res = await fetch(getApiUrl("/api/ai/admin?mode=history"));
       if (res.ok) {
         const data = await res.json();
         setHistoryDays(data.days || []);
@@ -205,14 +206,14 @@ export default function AiPanelPage() {
 
   const fetchCost = useCallback(async () => {
     try {
-      const res = await fetch("/api/ai/admin?mode=cost");
+      const res = await fetch(getApiUrl("/api/ai/admin?mode=cost"));
       if (res.ok) setCostData(await res.json());
     } catch { /* ignore */ }
   }, []);
 
   const fetchDetail = useCallback(async (date: string) => {
     try {
-      const res = await fetch(`/api/ai/admin?mode=detail&date=${date}`);
+      const res = await fetch(getApiUrl(`/api/ai/admin?mode=detail&date=${date}`));
       if (res.ok) {
         const data = await res.json();
         setDetailRecords(data.records || []);
@@ -222,7 +223,7 @@ export default function AiPanelPage() {
 
   const fetchConfigs = useCallback(async () => {
     try {
-      const res = await fetch("/api/ai/config");
+      const res = await fetch(getApiUrl("/api/ai/config"));
       if (res.ok) {
         const data = await res.json();
         setModuleConfigs(data.configs || []);
@@ -246,7 +247,7 @@ export default function AiPanelPage() {
   const runScope = async (scope: string) => {
     setRunningScopes((prev) => new Set(prev).add(scope));
     try {
-      const res = await fetch("/api/ai/daily-analysis", {
+      const res = await fetch(getApiUrl("/api/ai/daily-analysis"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scopes: [scope] }),
@@ -264,7 +265,7 @@ export default function AiPanelPage() {
   const runAll = async () => {
     setRunAllLoading(true);
     try {
-      const res = await fetch("/api/ai/daily-analysis", { method: "POST" });
+      const res = await fetch(getApiUrl("/api/ai/daily-analysis"), { method: "POST" });
       await res.json();
       await Promise.all([fetchStatus(), fetchHistory(), fetchCost()]);
     } catch { /* ignore */ }
@@ -295,7 +296,7 @@ export default function AiPanelPage() {
     setSavingConfig(true);
     setConfigSaveMsg(null);
     try {
-      const res = await fetch("/api/ai/config", {
+      const res = await fetch(getApiUrl("/api/ai/config"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(configForm),
@@ -317,7 +318,7 @@ export default function AiPanelPage() {
   // Toggle isActive directly from card
   const toggleActive = async (configScope: string, newVal: boolean) => {
     try {
-      await fetch("/api/ai/config", {
+      await fetch(getApiUrl("/api/ai/config"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scope: configScope, isActive: newVal }),
@@ -348,6 +349,7 @@ export default function AiPanelPage() {
   // History detail
   useEffect(() => {
     if (selectedHistoryDate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 依赖 selectedHistoryDate 拉取详情
       fetchDetail(selectedHistoryDate);
     }
   }, [selectedHistoryDate, fetchDetail]);
@@ -355,6 +357,7 @@ export default function AiPanelPage() {
   // Preview scope detail
   useEffect(() => {
     if (previewScope && statusData?.date) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 依赖 previewScope/statusData 拉取详情
       fetchDetail(statusData.date);
     }
   }, [previewScope, statusData?.date, fetchDetail]);

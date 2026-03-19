@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3001";
 const SCREENSHOT_DIR = path.join(process.cwd(), "test-results", "duty-teacher-screenshots");
 
 interface PageResult {
@@ -29,7 +29,7 @@ test.describe("DUTY_TEACHER 值日老师", () => {
     const sidebarItems: string[] = [];
 
     // ----- 1. 登录 -----
-    await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "00-login.png"), fullPage: true });
     await page.getByPlaceholder(/用户名|Username/).fill("zhanglaoshi");
     await page.getByPlaceholder(/密码|Password/).fill("123456");
@@ -107,7 +107,7 @@ test.describe("DUTY_TEACHER 值日老师", () => {
     });
 
     // ----- 4. /scoring -----
-    await page.goto(`${BASE_URL}/scoring`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/scoring`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const scoringOk = (await page.getByText("日常检查", { exact: false }).count()) > 0 || (await page.getByText("今日检查", { exact: false }).count()) > 0;
     const scoringClass = (await page.getByText("选择班级", { exact: false }).count()) > 0 || (await page.getByText("年级", { exact: false }).count()) > 0;
@@ -124,7 +124,7 @@ test.describe("DUTY_TEACHER 值日老师", () => {
     });
 
     // ----- 5. /duty-history -----
-    await page.goto(`${BASE_URL}/duty-history`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/duty-history`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
     const histTitle = (await page.getByText("检查记录", { exact: false }).count()) > 0;
     const histTotalDays = (await page.getByText("累计检查天数", { exact: false }).count()) > 0 || (await page.getByText("总天数", { exact: false }).count()) > 0;
@@ -158,7 +158,7 @@ test.describe("DUTY_TEACHER 值日老师", () => {
       { url: "/ai-panel", name: "AI 面板" },
     ];
     for (const { url, name } of boundaryTests) {
-      await page.goto(`${BASE_URL}${url}`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE_URL}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(2500);
       const finalUrl = page.url();
       const redirected = !finalUrl.includes(url.replace("/", "")) || finalUrl === `${BASE_URL}/` || finalUrl === BASE_URL + "/";

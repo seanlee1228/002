@@ -47,6 +47,7 @@ import {
   buildScoringTimeOption,
 } from "../_lib/chart-options";
 import { StatCard, StatCardSkeleton, CardSkeleton, ChartSkeleton, getItemTitle } from "./dashboard-shared";
+import { getApiUrl } from "@/lib/api-url";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
 
@@ -80,7 +81,7 @@ export function AdminView({ data, loading, onDataUpdate }: DashboardViewProps) {
     setAttendanceLoading(true);
     setAttendanceError(null);
     try {
-      const res = await fetch(`/api/attendance/overview?range=${range}`);
+      const res = await fetch(getApiUrl(`/api/attendance/overview?range=${range}`));
       if (!res.ok) throw new Error("fetch_failed");
       const json = await res.json();
       setAttendanceData({
@@ -688,6 +689,67 @@ export function AdminView({ data, loading, onDataUpdate }: DashboardViewProps) {
           {loading ? <ChartSkeleton /> : failRateBarOption ? (
             <div className="h-56 md:h-72"><ReactECharts option={failRateBarOption} style={{ height: "100%", width: "100%" }} theme="dark" opts={{ renderer: "svg" }} /></div>
           ) : <div className="h-64 flex items-center justify-center text-v-text4">{tc("noData")}</div>}
+        </HCardBody>
+      </HCard>
+
+      {/* 检查偏宽松雷达（值日老师 × 检查项） */}
+      <HCard className="bg-v-card border border-v-border">
+        <HCardHeader className="px-6 pt-5 pb-2">
+          <div>
+            <h3 className="text-base font-semibold text-v-text1 flex items-center gap-2">
+              <Scale className="h-5 w-5 text-amber-400" />
+              {t("lenientCombosTitle")}
+            </h3>
+            <p className="text-xs text-v-text4 mt-1">{t("lenientCombosDesc")}</p>
+          </div>
+        </HCardHeader>
+        <HCardBody className="px-6 pb-5">
+          {loading ? (
+            <CardSkeleton />
+          ) : data?.lenientTeacherItemCombos && data.lenientTeacherItemCombos.length > 0 ? (
+            <div className="space-y-2">
+              {data.lenientTeacherItemCombos.map((combo) => {
+                const gradeLabel = combo.managedGrade != null ? tc(`gradeNames.${combo.managedGrade}`) : tc("unknownGrade");
+                return (
+                  <div
+                    key={`${combo.teacherId}-${combo.code ?? combo.title}`}
+                    className="p-3 rounded-xl border border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Users className="h-4 w-4 text-amber-400 shrink-0" />
+                        <span className="text-sm font-medium text-v-text1 truncate">
+                          {t("lenientCombosTeacherLabel", { name: combo.teacherName, grade: gradeLabel })}
+                        </span>
+                      </div>
+                      <Chip
+                        size="sm"
+                        variant="flat"
+                        classNames={{
+                          base: "bg-amber-500/20",
+                          content: "text-amber-300 text-[11px]",
+                        }}
+                      >
+                        {combo.code ?? "—"}
+                      </Chip>
+                    </div>
+                    <p className="text-xs text-v-text3 mt-1.5 truncate">
+                      {itemTitle({ code: combo.code, title: combo.title })}
+                    </p>
+                    <p className="text-xs text-amber-300 mt-1.5">
+                      {t("lenientCombosStats", {
+                        teacherRate: combo.teacherFailRate,
+                        schoolRate: combo.schoolFailRate ?? 0,
+                        total: combo.teacherTotal,
+                      })}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-6 text-v-text4">{t("lenientCombosEmpty")}</div>
+          )}
         </HCardBody>
       </HCard>
 

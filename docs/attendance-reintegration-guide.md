@@ -371,7 +371,7 @@ git push origin main
 | `src/lib/permissions.ts` | 加入 SUBJECT_TEACHER 权限 | 已在主分支中 |
 | `src/lib/auth.ts` | authorize 中加入 SUBJECT_TEACHER | 已在主分支中 |
 | `package.json` | 加入 xlsx 依赖 | 已在主分支中 |
-| `messages/zh.json` / `en.json` | 加入 attendance 命名空间 + devTag | devTag 上线后可删除 |
+| `messages/zh/attendance.json` / `messages/en/attendance.json` | 加入 attendance 命名空间 + devTag | devTag 上线后可删除 |
 | `src/components/sidebar-nav.tsx` | 导航项 disabled → 需恢复 | **需恢复（集成点 1）** |
 | `src/app/api/weekly-review/route.ts` | 需加入 w1Auto 查询 | **需恢复（集成点 2）** |
 | `src/app/(dashboard)/weekly-review/page.tsx` | 需加入 W-1 自动填入 | **需恢复（集成点 3）** |
@@ -404,6 +404,6 @@ git push origin main
 
 4. **数据库是共享的。** 本地开发时，两个分支用的是同一个 SQLite 文件。考勤表的数据不会因为切分支而消失——只是主分支的代码不会去读写它们。
 
-5. **`devTag` 翻译上线后清理。** 考勤模块正式上线后，从 `messages/zh.json` 和 `messages/en.json` 中删除 `"devTag": "（开发中）"` 这行。
+5. **`devTag` 翻译上线后清理。** 考勤模块正式上线后，从 `messages/zh/attendance.json` 和 `messages/en/attendance.json` 中删除 `"devTag": "（开发中）"` 这行。
 
 6. **测试账号。** 之前创建过 SUBJECT_TEACHER 测试账号（用户名在导入任课表时自动生成）。如需新建，可在管理后台"用户管理"中手动添加角色为 SUBJECT_TEACHER 的用户。

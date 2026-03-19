@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, Suspense } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Card as HCard,
   CardBody as HCardBody,
@@ -14,7 +14,28 @@ import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoginFallback />}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginFallback() {
+  const t = useTranslations("auth");
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-v-page">
+      <p className="text-v-text3">{t("submitting")}</p>
+    </div>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = useMemo(() => searchParams.get("callbackUrl") || "/", [searchParams]);
+  const reason = searchParams.get("reason");
+  const showGradeUpdated = reason === "grade_updated";
   const t = useTranslations("auth");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -36,7 +57,7 @@ export default function LoginPage() {
       if (result?.error) {
         setError(t("error"));
       } else {
-        router.push("/");
+        router.push(callbackUrl);
         router.refresh();
       }
     } catch {
@@ -85,6 +106,11 @@ export default function LoginPage() {
         </HCardHeader>
 
         <HCardBody className="px-8 pb-8 pt-4">
+          {showGradeUpdated && (
+            <div className="mb-4 text-sm text-green-600 dark:text-green-400 bg-green-500/10 border border-green-500/20 px-3 py-2 rounded-xl">
+              {t("gradeUpdated")}
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <HInput
               placeholder={t("username")}

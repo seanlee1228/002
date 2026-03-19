@@ -24,6 +24,27 @@ export function getScoringAuthority(role: string): number {
   return SCORING_AUTHORITY[role] ?? 0;
 }
 
+/**
+ * 是否具备打分权限（支持“班主任+检查人员”双重身份）
+ * - ADMIN / GRADE_LEADER / DUTY_TEACHER 永远可以打分
+ * - 其他角色需要 canScore=true
+ */
+export function canUserScore(user: { role: string; canScore?: boolean }): boolean {
+  if (["ADMIN", "GRADE_LEADER", "DUTY_TEACHER"].includes(user.role)) return true;
+  return !!user.canScore;
+}
+
+/**
+ * 带 canScore 的评分权限等级
+ * - canScore=true 的 CLASS_TEACHER 视为 DUTY_TEACHER 等级（10），用于冲突判定
+ */
+export function getUserScoringAuthority(user: { role: string; canScore?: boolean }): number {
+  if (user.role === "CLASS_TEACHER" && user.canScore) {
+    return SCORING_AUTHORITY["DUTY_TEACHER"];
+  }
+  return getScoringAuthority(user.role);
+}
+
 /** 是否为管理级别角色（ADMIN 或 GRADE_LEADER） */
 export function isManagerRole(role: string): boolean {
   return role === "ADMIN" || role === "GRADE_LEADER";
@@ -37,6 +58,53 @@ export function canManageGrade(
 ): boolean {
   if (role === "ADMIN") return true;
   if (role === "GRADE_LEADER" && managedGrade === targetGrade) return true;
+  return false;
+}
+
+/**
+ * 判断年级主管是否可以「管理范围内」看到 / 操作目标用户
+ *
+ * 规则：
+ * - 仅在 leaderManagedGrade 有值时生效
+ * - 本年级班主任：
+ *   - role === CLASS_TEACHER && class.grade === leaderManagedGrade
+ * - 本年级值日老师：
+ *   - role === DUTY_TEACHER && managedGrade === leaderManagedGrade
+ * - 无年级归属（需要重点补充的场景）：
+ *   - DUTY_TEACHER 或 GRADE_LEADER，且 managedGrade === null
+ *   - CLASS_TEACHER，且 classId === null（未关联班级）
+ */
+export function isTargetInGradeLeaderScope(
+  leaderManagedGrade: number | null | undefined,
+  target: {
+    role: string;
+    managedGrade: number | null;
+    classId: string | null;
+    class?: { grade: number } | null;
+  }
+): boolean {
+  if (leaderManagedGrade == null) return false;
+
+  // 班主任：本年级班主任 或 未关联班级
+  if (target.role === "CLASS_TEACHER") {
+    if (target.class && target.class.grade === leaderManagedGrade) return true;
+    if (!target.classId) return true;
+    return false;
+  }
+
+  // 值日老师：本年级值日 或 未选年级
+  if (target.role === "DUTY_TEACHER") {
+    if (target.managedGrade === leaderManagedGrade) return true;
+    if (target.managedGrade == null) return true;
+    return false;
+  }
+
+  // 年级负责人：仅限未选年级（无归属）
+  if (target.role === "GRADE_LEADER") {
+    if (target.managedGrade == null) return true;
+    return false;
+  }
+
   return false;
 }
 

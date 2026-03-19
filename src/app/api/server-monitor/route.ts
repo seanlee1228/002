@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logError, getClientIP } from "@/lib/logger";
+import { getGoldenSignals, getWriteSegments } from "@/lib/metrics";
+import { getLocale, createTranslator } from "@/lib/server-i18n";
 import os from "os";
 import fs from "fs";
 import path from "path";
+import { execSync } from "child_process";
 
 /**
  * 获取 CPU 使用率（通过两次采样间隔 100ms 计算）
@@ -36,8 +40,6 @@ function cpuAverage() {
  */
 function getDiskUsage(): { total: number; used: number; free: number; usagePercent: string } | null {
   try {
-    const { execSync } = require("child_process");
-    // df -k / 获取根分区，单位 KB
     const output = execSync("df -k /", { encoding: "utf-8", timeout: 5000 });
     const lines = output.trim().split("\n");
     if (lines.length < 2) return null;
@@ -143,14 +145,18 @@ function parseLogStats() {
 /**
  * GET /api/server-monitor — 获取服务器状态信息
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
+
+  const ip = getClientIP(request);
 
   try {
     const cpuUsage = await getCpuUsage();
@@ -164,7 +170,7 @@ export async function GET() {
     // 数据库文件大小
     let dbSize: number | null = null;
     const possibleDbPaths = [
-      path.join(process.cwd(), "prisma", "prisma", "prod.db"),
+      path.join(process.cwd(), "prisma", "prod.db"),
       path.join(process.cwd(), "prisma", "dev.db"),
     ];
     for (const p of possibleDbPaths) {
@@ -186,11 +192,27 @@ export async function GET() {
         prisma.aiAnalysis.count(),
       ]);
       dbStats = { users, classes, checkItems, checkRecords, dailyPlans, aiAnalyses };
-    } catch {
-      // 数据库查询失败不影响其他数据
+    } catch (dbErr) {
+      logError("server-monitor dbStats", null, dbErr, ip);
     }
 
     const processMemory = process.memoryUsage();
+    const goldenSignals = getGoldenSignals();
+    const writeSegments = getWriteSegments();
+
+    // 容量基线：与建议阈值对比，供监控告警使用
+    const RSS_THRESHOLD_MB = 512;
+    const HEAP_THRESHOLD_MB = 256;
+    const rssMb = Math.round(processMemory.rss / 1024 / 1024);
+    const heapMb = Math.round(processMemory.heapUsed / 1024 / 1024);
+    const capacity = {
+      rssMb,
+      heapMb,
+      thresholdRssMb: RSS_THRESHOLD_MB,
+      thresholdHeapMb: HEAP_THRESHOLD_MB,
+      overRssThreshold: rssMb > RSS_THRESHOLD_MB,
+      overHeapThreshold: heapMb > HEAP_THRESHOLD_MB,
+    };
 
     return NextResponse.json({
       system: {
@@ -223,15 +245,18 @@ export async function GET() {
           heapTotal: processMemory.heapTotal,
           external: processMemory.external,
         },
+        capacity,
       },
       database: {
         size: dbSize,
         stats: dbStats,
       },
       logs: logStats,
+      goldenSignals,
+      writeSegments,
     });
   } catch (error) {
-    console.error("[server-monitor] Error:", error);
+    logError("server-monitor GET", session.user, error, ip);
     return NextResponse.json(
       { error: "Failed to get server status" },
       { status: 500 }

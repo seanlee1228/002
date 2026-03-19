@@ -22,6 +22,7 @@ import {
 } from "@heroui/react";
 import { Plus, Upload, Trash2, Edit3 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 
 interface Student {
   id: string;
@@ -58,7 +59,7 @@ export default function StudentManagementPage() {
 
   // 加载班级列表
   useEffect(() => {
-    fetch("/api/classes")
+    fetch(getApiUrl("/api/classes"))
       .then((r) => r.json())
       .then((data) => {
         if (data.classes) {
@@ -97,7 +98,7 @@ export default function StudentManagementPage() {
     if (!studentName.trim()) return;
 
     try {
-      const res = await fetch("/api/attendance/students", {
+      const res = await fetch(getApiUrl("/api/attendance/students"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -141,7 +142,7 @@ export default function StudentManagementPage() {
     });
 
     try {
-      const res = await fetch("/api/attendance/students/batch", {
+      const res = await fetch(getApiUrl("/api/attendance/students/batch"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ classId: selectedClassId, students }),
@@ -170,7 +171,7 @@ export default function StudentManagementPage() {
     if (!confirm(t("confirmDelete"))) return;
 
     try {
-      const res = await fetch(`/api/attendance/students?id=${id}`, {
+      const res = await fetch(getApiUrl(`/api/attendance/students?id=${id}`), {
         method: "DELETE",
       });
       if (res.ok) {

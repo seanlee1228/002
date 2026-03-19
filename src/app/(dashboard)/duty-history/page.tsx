@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 import {
   Card as HCard,
   CardBody as HCardBody,
@@ -167,7 +168,7 @@ export default function DutyHistoryPage() {
       if (dateFrom) params.set("from", dateFrom);
       if (dateTo) params.set("to", dateTo);
 
-      const res = await fetch(`/api/scores/duty-history?${params.toString()}`);
+      const res = await fetch(getApiUrl(`/api/scores/duty-history?${params.toString()}`));
       if (res.ok) {
         setData(await res.json());
       }

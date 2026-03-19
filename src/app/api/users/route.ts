@@ -8,14 +8,18 @@ import { isManagerRole } from "@/lib/permissions";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 import { mapUserForAttendance, syncUserToAttendance } from "@/lib/sync-attendance";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (!isManagerRole(session.user.role)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
+
+  const ip = getClientIP(request);
 
   try {
     const isGradeLeader = session.user.role === "GRADE_LEADER";
@@ -23,28 +27,51 @@ export async function GET() {
 
     let users;
     if (isGradeLeader && managedGrade != null) {
-      // GRADE_LEADER: 只返回本年级关联的用户，排除 ADMIN 和其他 GRADE_LEADER
+      // GRADE_LEADER: 返回本年级关联用户 + 无年级归属的老师
       users = await prisma.user.findMany({
         where: {
           OR: [
-            // 本年级的班主任
+            // 本年级班主任
             { role: "CLASS_TEACHER", class: { grade: managedGrade } },
-            // 本年级的值日老师
+            // 本年级值日老师
             { role: "DUTY_TEACHER", managedGrade },
+            // 无年级归属的值日老师 / 年级负责人
+            { role: "DUTY_TEACHER", managedGrade: null },
+            { role: "GRADE_LEADER", managedGrade: null },
+            // 未关联班级的班主任
+            { role: "CLASS_TEACHER", classId: null },
           ],
         },
         orderBy: [{ role: "asc" }, { name: "asc" }],
-        include: {
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          role: true,
+          classId: true,
+          managedGrade: true,
+          canScore: true,
+          createdAt: true,
+          updatedAt: true,
           class: {
             select: { id: true, name: true, grade: true, section: true },
           },
         },
       });
     } else {
-      // ADMIN: 返回所有用户
+      // ADMIN: 返回所有用户（select 排除 password）
       users = await prisma.user.findMany({
         orderBy: [{ role: "asc" }, { name: "asc" }],
-        include: {
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          role: true,
+          classId: true,
+          managedGrade: true,
+          canScore: true,
+          createdAt: true,
+          updatedAt: true,
           class: {
             select: { id: true, name: true, grade: true, section: true },
           },
@@ -52,13 +79,11 @@ export async function GET() {
       });
     }
 
-    const result = users.map(({ password: _, ...u }) => u);
+    const result = users.map((u) => u);
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Users list error:", error);
-    const locale = await getLocale();
-    const t = createTranslator(locale, "api.errors");
+    logError("获取用户列表", session.user, error, ip);
     return NextResponse.json(
       { error: t("userLoadFailed") },
       { status: 500 }
@@ -67,21 +92,21 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const locale = await getLocale();
+  const t = createTranslator(locale, "api.errors");
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
   if (!isManagerRole(session.user.role)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: t("forbidden") }, { status: 403 });
   }
 
   const ip = getClientIP(request);
-  const locale = await getLocale();
-  const t = createTranslator(locale, "api.errors");
 
   try {
     const body = await request.json();
-    const { name, username, password, role, classId, managedGrade } = body;
+    const { name, username, password, role, classId, managedGrade, canScore } = body;
 
     // 输入校验：类型 + 长度
     if (!name || typeof name !== "string" || name.trim().length < 1 || name.length > 50) {
@@ -121,8 +146,9 @@ export async function POST(request: Request) {
         username,
         password: hashedPassword,
         role: role ?? "CLASS_TEACHER",
-        classId: classId ?? null,
+        class: classId ? { connect: { id: classId } } : undefined,
         managedGrade: (role === "GRADE_LEADER" || role === "DUTY_TEACHER") ? (managedGrade ?? null) : null,
+        canScore: role === "CLASS_TEACHER" ? !!canScore : false,
       },
       include: {
         class: {
@@ -138,8 +164,6 @@ export async function POST(request: Request) {
     return NextResponse.json(userWithoutPassword);
   } catch (error) {
     logError("创建用户", session.user, error, ip);
-    const locale = await getLocale();
-    const t = createTranslator(locale, "api.errors");
     return NextResponse.json(
       { error: t("userCreateFailed") },
       { status: 500 }

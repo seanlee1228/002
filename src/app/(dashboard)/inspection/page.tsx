@@ -20,6 +20,7 @@ import {
 import { Plus, Pencil, Trash2, Loader2, Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ListPageSkeleton } from "@/components/skeletons";
+import { getApiUrl } from "@/lib/api-url";
 
 interface CheckItem {
   id: string;
@@ -91,7 +92,7 @@ export default function InspectionPage() {
     try {
       const params = new URLSearchParams();
       params.set("date", dynamicDateFilter);
-      const res = await fetch(`/api/inspection?${params}`);
+      const res = await fetch(getApiUrl(`/api/inspection?${params}`));
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || tc("loadFailed"));
@@ -147,7 +148,7 @@ export default function InspectionPage() {
     setFormSubmitting(true);
     try {
       if (editingId) {
-        const res = await fetch(`/api/inspection/${editingId}`, {
+        const res = await fetch(getApiUrl(`/api/inspection/${editingId}`), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -161,7 +162,7 @@ export default function InspectionPage() {
         }
         showAlert("success", tc("updateSuccess"));
       } else {
-        const res = await fetch("/api/inspection", {
+        const res = await fetch(getApiUrl("/api/inspection"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -194,7 +195,7 @@ export default function InspectionPage() {
     if (!deleteId) return;
     setDeleteSubmitting(true);
     try {
-      const res = await fetch(`/api/inspection/${deleteId}`, {
+      const res = await fetch(getApiUrl(`/api/inspection/${deleteId}`), {
         method: "DELETE",
       });
       if (!res.ok) {
@@ -215,7 +216,7 @@ export default function InspectionPage() {
   const handleFixedToggle = async (item: CheckItem, checked: boolean) => {
     if (!canEditFixed) return;
     try {
-      const res = await fetch(`/api/inspection/${item.id}`, {
+      const res = await fetch(getApiUrl(`/api/inspection/${item.id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive: checked }),
@@ -253,7 +254,7 @@ export default function InspectionPage() {
     }
 
     try {
-      const res = await fetch(`/api/inspection/${item.id}`, {
+      const res = await fetch(getApiUrl(`/api/inspection/${item.id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ planCategory: nextVal }),

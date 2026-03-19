@@ -21,6 +21,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { getApiUrl } from "@/lib/api-url";
 
 interface CourseInfo {
   slotId: string;
@@ -84,7 +85,7 @@ export default function AttendancePage() {
   const loadCourses = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/attendance");
+      const res = await fetch(getApiUrl("/api/attendance"));
       const data = await res.json();
       setCourses(data.courses || []);
       setCancelled(data.cancelled || []);
@@ -109,7 +110,7 @@ export default function AttendancePage() {
     try {
       // 加载学生列表
       const studentsRes = await fetch(
-        `/api/attendance/students?classId=${course.classId}`
+        getApiUrl(`/api/attendance/students?classId=${course.classId}`)
       );
       const studentsData = await studentsRes.json();
       const studentList: Student[] = studentsData.students || [];
@@ -124,7 +125,7 @@ export default function AttendancePage() {
       // 如果已有记录，从服务器获取
       if (course.attendanceCount > 0) {
         const recordsRes = await fetch(
-          `/api/attendance/records?courseSlotId=${course.slotId}&date=${today}`
+          getApiUrl(`/api/attendance/records?courseSlotId=${course.slotId}&date=${today}`)
         );
         if (recordsRes.ok) {
           const recordsData = await recordsRes.json();
@@ -189,7 +190,7 @@ export default function AttendancePage() {
 
     try {
       const records = Array.from(entries.values());
-      const res = await fetch("/api/attendance", {
+      const res = await fetch(getApiUrl("/api/attendance"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

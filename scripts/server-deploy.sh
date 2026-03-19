@@ -27,4 +27,4 @@ pm2 restart scoring-system
 
 echo ""
 echo "部署完成。"
-echo "访问: http://8.145.51.48:3000"
+echo "访问: http://score.teach.ltd"

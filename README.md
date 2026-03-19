@@ -48,7 +48,7 @@ npm run db:seed
 npm run dev
 ```
 
-访问 http://localhost:3000
+访问 http://localhost:3001
 
 ### 常用命令
 
@@ -68,7 +68,7 @@ npm run dev
 |------|------|------|
 | `DATABASE_URL` | ✅ | SQLite 数据库路径，如 `file:./dev.db` |
 | `NEXTAUTH_SECRET` | ✅ | JWT 签名密钥（随机字符串） |
-| `NEXTAUTH_URL` | ✅ | 站点 URL，如 `http://localhost:3000` |
+| `NEXTAUTH_URL` | ✅ | 站点 URL，如 `http://localhost:3001` |
 | `DEEPSEEK_API_KEY` | ❌ | DeepSeek AI API Key（AI 分析功能） |
 | `AI_CRON_SECRET` | ❌ | AI 定时分析任务密钥 |
 
@@ -247,10 +247,10 @@ cd /www/wwwroot/scoring-system
 
 | 项目 | 值 |
 |------|-----|
-| 服务器 | 8.145.51.48（Alibaba Cloud Linux 3） |
+| 服务器 | score.teach.ltd（8.145.51.48，Alibaba Cloud Linux 3） |
 | 项目路径 | `/www/wwwroot/scoring-system/` |
 | 进程管理 | PM2（进程名 `scoring-system`） |
-| 反向代理 | Nginx → 127.0.0.1:3000 |
+| 反向代理 | Nginx → 127.0.0.1:3001 |
 | 管理面板 | 宝塔 Linux 面板 http://8.145.51.48:8888 |
 | 数据库 | SQLite `prisma/prod.db` |
 
@@ -260,6 +260,8 @@ cd /www/wwwroot/scoring-system
 
 | 文件 | 说明 |
 |------|------|
+| `docs/normative-files-index.md` | **规范性文件总览**（归类、关系与唯一事实来源） |
+| `docs/operations-handbook.md` | **运维操作指引手册**（修改与上线标准程序，必遵） |
 | `.cursor/rules/code-standards.mdc` | 代码基础规范（命名、Import、Git、安全、错误处理） |
 | `.cursor/rules/ui-component-standards.mdc` | UI 组件规范（HeroUI + 语义化变量） |
 | `.cursor/rules/api-route-standards.mdc` | API 路由规范（认证、验证、日志） |
