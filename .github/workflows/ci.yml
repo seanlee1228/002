@@ -1,0 +1,37 @@
+# PR / push：静态门禁 + 契约测试（不启动浏览器、不依赖本机 3001）
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  lint-build-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+        env:
+          DATABASE_URL: "file:./prisma/dev.db"
+          NEXTAUTH_SECRET: "ci-build-placeholder-secret-min-32-chars-xx"
+          NEXTAUTH_URL: "http://localhost:3001"
+
+      - name: Attendance sync contract tests
+        run: npm run test:contract-sync
+
+# 夜间 E2E 建议单独建 workflow + services，或本机跑 npm run test:e2e

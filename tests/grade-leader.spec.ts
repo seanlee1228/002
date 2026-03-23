@@ -96,7 +96,6 @@ test.describe("GRADE_LEADER 年级负责人", () => {
 
     // ----- 3. 侧边栏菜单 -----
     const expectedNav = ["仪表盘", "检查计划", "检查项管理", "日常检查", "周评", "成绩报表", "班级管理", "用户管理"];
-    const notExpectedNav = ["AI 面板", "服务器监控", "检查记录"];
     const aside = page.locator("aside");
     for (const label of expectedNav) {
       if ((await aside.getByText(label, { exact: false }).count()) > 0) sidebarItems.push(label);

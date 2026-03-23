@@ -10,6 +10,7 @@ import { getCurrentWeek, CURRENT_CALENDAR } from "@/lib/school-calendar";
 import { analyzeJSON } from "@/lib/ai-client";
 import { buildGradeReportPrompt, getGradeReportSystemPrompt } from "@/app/api/ai/daily-analysis/route";
 import { buildAdminAnalysis, buildGradeLeaderAnalysis, buildFallbackAnalysis } from "./_lib/analysis-builder";
+import { ADMIN_DASHBOARD_GRADES } from "@/lib/admin-dashboard-scope";
 
 function getLast7WorkingDays(): string[] {
   const dates: string[] = [];
@@ -21,6 +22,11 @@ function getLast7WorkingDays(): string[] {
     day = subDays(day, 1);
   }
   return dates.reverse();
+}
+
+/** 无班级在范围内时，用于 Prisma 查询得到空结果 */
+function emptyCheckRecordWhere(): { id: { in: string[] } } {
+  return { id: { in: [] } };
 }
 
 export async function GET(request: Request) {
@@ -57,9 +63,17 @@ export async function GET(request: Request) {
 
   const isGradeLeader = session.user.role === "GRADE_LEADER";
   const isDutyTeacher = session.user.role === "DUTY_TEACHER";
+  const isAdmin = session.user.role === "ADMIN";
   const managedGrade = session.user.managedGrade;
+  if ((isGradeLeader || isDutyTeacher) && managedGrade == null) {
+    return NextResponse.json({ error: "请先选择归属年级后再查看仪表盘" }, { status: 400 });
+  }
   const hasGradeScope = (isGradeLeader || isDutyTeacher) && managedGrade != null;
-  const gradeClassFilter = hasGradeScope ? { grade: managedGrade } : {};
+  const gradeClassFilter = hasGradeScope
+    ? { grade: managedGrade }
+    : isAdmin
+      ? { grade: { in: [...ADMIN_DASHBOARD_GRADES] } }
+      : {};
 
   try {
     const scopedClasses = await prisma.class.findMany({
@@ -264,7 +278,11 @@ export async function GET(request: Request) {
     // ===== 近7工作日达标率趋势（按年级） =====
     const workingDays = getLast7WorkingDays();
     const distinctGrades = await prisma.class.findMany({ select: { grade: true }, distinct: ["grade"], orderBy: { grade: "asc" } });
-    const grades = hasGradeScope ? [managedGrade!] : distinctGrades.map(g => g.grade);
+    const grades: number[] = hasGradeScope
+      ? [managedGrade!]
+      : isAdmin
+        ? [...ADMIN_DASHBOARD_GRADES]
+        : distinctGrades.map((g) => g.grade);
 
     // 批量查询所有工作日的记录（避免 N+1），再在内存中按日期分组
     const allTrendRecords = await prisma.checkRecord.findMany({
@@ -386,10 +404,14 @@ export async function GET(request: Request) {
 
     // ===== ADMIN 专属扩展指标 =====
     if (session.user.role === "ADMIN") {
+      // 仅统计 1–5 年级班级相关记录（与 scopedClasses 一致）
+      const adminScope =
+        scopedClassIds.length > 0 ? { classId: { in: scopedClassIds } } : emptyCheckRecordWhere();
+
       // --- 1. 总览仪表盘：本周 / 近30天 / 本学期 达标率 ---
       const thirtyDaysAgo = format(subDays(new Date(), 30), "yyyy-MM-dd");
       const monthRecords = await prisma.checkRecord.findMany({
-        where: { date: { gte: thirtyDaysAgo }, checkItem: { module: "DAILY" } },
+        where: { date: { gte: thirtyDaysAgo }, checkItem: { module: "DAILY" }, ...adminScope },
       });
       const monthPassCount = monthRecords.filter((r) => r.passed === true).length;
       const monthRate = monthRecords.length > 0 ? Math.round((monthPassCount / monthRecords.length) * 100) : 0;
@@ -398,7 +420,7 @@ export async function GET(request: Request) {
       let semesterRate = 0;
       if (semester) {
         const semesterRecords = await prisma.checkRecord.findMany({
-          where: { date: { gte: semester.startDate }, checkItem: { module: "DAILY" } },
+          where: { date: { gte: semester.startDate }, checkItem: { module: "DAILY" }, ...adminScope },
         });
         const semPassCount = semesterRecords.filter((r) => r.passed === true).length;
         semesterRate = semesterRecords.length > 0 ? Math.round((semPassCount / semesterRecords.length) * 100) : 0;
@@ -439,6 +461,7 @@ export async function GET(request: Request) {
           date: today,
           checkItem: { module: "DAILY" },
           scoredById: { in: dutyTeachers.map((d) => d.id) },
+          ...adminScope,
         },
         select: { scoredById: true, classId: true, createdAt: true },
       });
@@ -467,7 +490,7 @@ export async function GET(request: Request) {
       // --- 4. 检查项薄弱度排名（近30天全校） ---
       const itemFailMap30: Record<string, { code: string | null; title: string; total: number; failed: number }> = {};
       const monthRecordsWithItem = await prisma.checkRecord.findMany({
-        where: { date: { gte: thirtyDaysAgo }, checkItem: { module: "DAILY" } },
+        where: { date: { gte: thirtyDaysAgo }, checkItem: { module: "DAILY" }, ...adminScope },
         include: { checkItem: { select: { code: true, title: true } } },
       });
       for (const r of monthRecordsWithItem) {
@@ -500,6 +523,7 @@ export async function GET(request: Request) {
           date: { gte: fourteenDaysAgo },
           checkItem: { module: "DAILY" },
           scoredById: { in: allDutyTeachers.map((d) => d.id) },
+          ...adminScope,
         },
         select: { scoredById: true, passed: true, createdAt: true },
       });
@@ -549,6 +573,7 @@ export async function GET(request: Request) {
             date: { gte: thirtyDaysAgo },
             checkItem: { module: "DAILY" },
             scoredById: { in: dutyTeacherIds },
+            ...adminScope,
           },
           include: {
             checkItem: { select: { code: true, title: true } },

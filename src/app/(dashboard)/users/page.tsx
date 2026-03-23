@@ -41,6 +41,10 @@ interface ClassItem {
   section: number;
 }
 
+/** 负责年级选项：须与 PATCH /api/users/me/grade、PUT /api/users 中 managedGrade（1～9）一致。
+ *  不可从 /api/classes 推导——该接口会按当前用户角色过滤班级，导致下拉只显示部分年级。 */
+const MANAGED_GRADE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
 const roleChipColors: Record<UserRole, { base: string; content: string }> = {
   ADMIN: { base: "bg-purple-100 dark:bg-purple-500/20", content: "text-v-text1 text-xs" },
   GRADE_LEADER: { base: "bg-orange-100 dark:bg-orange-500/20", content: "text-v-text1 text-xs" },
@@ -228,7 +232,7 @@ export default function UsersPage() {
       }
     };
     fetchUsers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [status, hasAccess, tc]);
 
   useEffect(() => {
@@ -302,13 +306,7 @@ export default function UsersPage() {
     return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
   }, [users]);
 
-  const gradeOptions = useMemo(() => {
-    const set = new Set<number>();
-    for (const cls of classes) {
-      if (typeof cls.grade === "number") set.add(cls.grade);
-    }
-    return Array.from(set).sort((a, b) => a - b);
-  }, [classes]);
+  const gradeOptions = useMemo(() => [...MANAGED_GRADE_OPTIONS], []);
 
   // useCallback 保证引用稳定，配合 memo(UserCard) 避免列表重渲染
   const openCreate = useCallback(() => {

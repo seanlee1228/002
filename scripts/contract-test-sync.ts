@@ -11,7 +11,7 @@ function createMockFetch(
   responses: Array<{ status: number; body?: unknown }>
 ): { fetch: typeof fetch; calls: { count: number } } {
   const calls = { count: 0 };
-  const fetchMock = (async (url: string, init?: RequestInit) => {
+  const fetchMock = (async (_url: string, _init?: RequestInit) => {
     calls.count++;
     const idx = Math.min(calls.count - 1, responses.length - 1);
     const r = responses[idx] ?? { status: 500 };

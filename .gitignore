@@ -56,3 +56,6 @@ next-env.d.ts
 
 # deploy script (contains credentials)
 deploy.sh
+
+# 本地敏感表格（勿提交）
+**/账户密码表.xlsx

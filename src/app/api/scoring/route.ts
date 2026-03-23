@@ -28,6 +28,10 @@ async function getScoringHandler(request: Request) {
     const isClassTeacherScorer = session.user.role === "CLASS_TEACHER" && !!session.user.canScore;
     let scopedGrade: number | null = null;
 
+    if ((isGradeLeader || isDutyTeacher) && session.user.managedGrade == null) {
+      return NextResponse.json({ error: "请先选择归属年级后再进入评分页面" }, { status: 400 });
+    }
+
     // 规则：
     // - GRADE_LEADER / DUTY_TEACHER：按 managedGrade 限制
     // - CLASS_TEACHER 且 canScore=true：优先 managedGrade；否则回退到其关联班级所在年级

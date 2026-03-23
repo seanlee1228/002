@@ -146,9 +146,9 @@ function computePassRate(
 async function main() {
   const rng = new SeededRandom(2026);
   const startTime = Date.now();
-  const TOTAL_DAYS = 90;
+  const TOTAL_DAYS = 200;
 
-  console.log(`🌱 开始播种 ${TOTAL_DAYS} 天模拟数据（值日教师视角）...\n`);
+  console.log(`🌱 开始播种 ${TOTAL_DAYS} 天模拟数据（全角色、全年级覆盖）...\n`);
 
   // ===== 1. 清理现有数据 =====
   console.log("🗑️  清理现有数据...");
@@ -188,13 +188,6 @@ async function main() {
     { grade: 4, sections: [1, 2, 3, 4, 9, 10] },
     { grade: 5, sections: [1, 2, 3, 4, 9, 10] },
   ];
-  const icClassDefs = [
-    { name: "307", section: 1 }, { name: "308", section: 2 },
-    { name: "405", section: 3 }, { name: "406", section: 4 },
-    { name: "407", section: 5 }, { name: "408", section: 6 },
-    { name: "505", section: 7 }, { name: "506", section: 8 },
-    { name: "507", section: 9 }, { name: "508", section: 10 },
-  ];
 
   const classes = [];
   for (const { grade, sections } of regularGrades) {
@@ -205,13 +198,7 @@ async function main() {
       classes.push(cls);
     }
   }
-  for (const ic of icClassDefs) {
-    const cls = await prisma.class.create({
-      data: { name: ic.name, grade: 6, section: ic.section },
-    });
-    classes.push(cls);
-  }
-  console.log(`✅ ${classes.length} 个班级创建完成（含融通部 ${icClassDefs.length} 班）`);
+  console.log(`✅ ${classes.length} 个班级创建完成`);
 
   // ===== 4. 用户 =====
   const hashedPassword = await bcrypt.hash("123456", 10);
@@ -227,7 +214,7 @@ async function main() {
     { name: "何老师", username: "helaoshi", managedGrade: 3 },
     { name: "王老师", username: "wanglaoshi", managedGrade: 4 },
     { name: "孙老师", username: "sunlaoshi", managedGrade: 5 },
-    { name: "周老师", username: "zhoulaoshi", managedGrade: 6 },
+    { name: "周老师", username: "zhoulaoshi", managedGrade: null },
   ];
   for (const dt of dtData) {
     const teacher = await prisma.user.create({
@@ -253,13 +240,13 @@ async function main() {
     });
   }
 
-  const gradeNameMap: Record<number, string> = { 1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "融通部" };
+  const gradeNameMap: Record<number, string> = { 1: "一", 2: "二", 3: "三", 4: "四", 5: "五" };
   const gradeLeaders = [];
-  for (let grade = 1; grade <= 6; grade++) {
+  for (let grade = 1; grade <= 5; grade++) {
     const label = gradeNameMap[grade];
     const leader = await prisma.user.create({
       data: {
-        name: grade === 6 ? "融通部负责人" : `${label}年级负责人`,
+        name: `${label}年级负责人`,
         username: `grade${grade}`,
         password: hashedPassword,
         role: "GRADE_LEADER",
@@ -286,7 +273,32 @@ async function main() {
       },
     });
   }
-  console.log(`✅ 用户创建完成（${dutyTeachers.length} 值日教师 + ${gradeLeaders.length} 年级负责人 + ${classes.length} 班主任）`);
+  // 各年级 1 班班主任具备打分权限（双重身份场景）
+  for (const g of [1, 2, 3, 4, 5]) {
+    const cls = classes.find((c) => c.grade === g && c.section === 1);
+    if (cls) {
+      await prisma.user.updateMany({
+        where: { classId: cls.id, role: "CLASS_TEACHER" },
+        data: { canScore: true },
+      });
+    }
+  }
+
+  // 科任教师（考勤/用户管理演示；每年级 1 名）
+  const subjectLabels = ["一", "二", "三", "四", "五"];
+  for (let i = 0; i < 5; i++) {
+    await prisma.user.create({
+      data: {
+        name: `${subjectLabels[i]}年级科任`,
+        username: `keren${i + 1}`,
+        password: hashedPassword,
+        role: "SUBJECT_TEACHER",
+        managedGrade: i + 1,
+      },
+    });
+  }
+
+  console.log(`✅ 用户创建完成（${dutyTeachers.length} 值日教师 + ${gradeLeaders.length} 年级负责人 + ${classes.length} 班主任 + 5 科任）`);
 
   // ===== 5. 固定检查项 =====
   const dailyCheckItems = [];
@@ -306,7 +318,7 @@ async function main() {
   }
   console.log(`✅ ${dailyCheckItems.length + weeklyCheckItems.length} 个固定检查项创建完成`);
 
-  // ===== 6. 收集过去 90 天的教学日 =====
+  // ===== 6. 收集过去 TOTAL_DAYS 天的教学日 =====
   const today = new Date();
   const schoolDays: Date[] = [];
   for (let offset = TOTAL_DAYS - 1; offset >= 0; offset--) {
@@ -393,7 +405,7 @@ async function main() {
     const dayOfWeek = date.getDay();
 
     // 进度输出
-    if (dayIdx % 10 === 0) {
+    if (dayIdx % 20 === 0) {
       await flushRecords();
       const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
       console.log(`  📊 进度 ${dayIdx + 1}/${totalDays} (${dateStr}) [${elapsed}s]`);
@@ -447,7 +459,11 @@ async function main() {
     // 为每个班级的每个计划项创建检查记录
     const allPlanItems = [...selectedItems, ...(dynamicItem ? [dynamicItem] : [])];
     for (const cls of classes) {
-      const scorerIdx = dtData.findIndex(d => d.managedGrade === cls.grade);
+      // 少量日评由「未归属」值日老师代评，便于历史数据覆盖该角色
+      const useZhou = rng.chance(0.02);
+      const scorerIdx = useZhou
+        ? dtData.length - 1
+        : dtData.findIndex(d => d.managedGrade === cls.grade);
       const scorer = dutyTeachers[scorerIdx >= 0 ? scorerIdx : 0];
       const scorerUsername = dtData[scorerIdx >= 0 ? scorerIdx : 0].username;
       const timeProfile = teacherProfileMap.get(scorerUsername) || TEACHER_TIME_PROFILES.lilaoshi;
@@ -605,10 +621,11 @@ async function main() {
 
   console.log("\n📋 账号信息:");
   console.log("  管理员: admin / 123456");
-  console.log("  年级负责人: grade1~grade6 / 123456（grade6=融通部）");
+  console.log("  年级负责人: grade1~grade5 / 123456");
   console.log("  值日老师: zhanglaoshi(1年级) / lilaoshi(2年级) / helaoshi(3年级)");
-  console.log("            wanglaoshi(4年级) / sunlaoshi(5年级) / zhoulaoshi(融通部) / 123456");
-  console.log(`  班主任: teacher1 ~ teacher${classes.length} / 123456`);
+  console.log("            wanglaoshi(4年级) / sunlaoshi(5年级) / zhoulaoshi(未归属) / 123456");
+  console.log(`  班主任: teacher1 ~ teacher${classes.length} / 123456（各年级 1 班 teacher 已设 canScore）`);
+  console.log("  科任: keren1~keren5 / 123456（对应 1~5 年级）");
 
   console.log(`\n🎉 ${TOTAL_DAYS} 天模拟数据播种完成!`);
 }

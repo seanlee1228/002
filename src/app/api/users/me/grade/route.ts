@@ -45,7 +45,7 @@ export async function PATCH(request: Request) {
     managedGrade > GRADE_MAX
   ) {
     return NextResponse.json(
-      { error: "归属年级须为 1～9 的整数" },
+      { error: t("invalidInput") ?? "归属年级须为 1～9 的整数" },
       { status: 400 }
     );
   }

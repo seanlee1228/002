@@ -47,6 +47,14 @@ interface ExportedData {
   checkItems?: ExportedCheckItem[];
 }
 
+function mapLegacyIcGrade(className: string, grade: number): number {
+  if (grade !== 6) return grade;
+  const normalized = className.trim();
+  if (!/^\d{3}$/.test(normalized)) return grade;
+  const first = Number(normalized[0]);
+  return [3, 4, 5].includes(first) ? first : grade;
+}
+
 async function main() {
   const candidates = [
     path.join(process.cwd(), "data", "classes-users.json"),
@@ -79,8 +87,12 @@ async function main() {
   const gradeSectionToId = new Map<string, string>();
 
   for (const c of data.classes) {
+    const mappedGrade = mapLegacyIcGrade(c.name, c.grade);
+    if (mappedGrade !== c.grade) {
+      console.log(`ℹ️ 班级 ${c.name} 年级由 ${c.grade} 自动回迁为 ${mappedGrade}`);
+    }
     const existing = await prisma.class.findUnique({
-      where: { grade_section: { grade: c.grade, section: c.section } },
+      where: { grade_section: { grade: mappedGrade, section: c.section } },
     });
 
     if (existing) {
@@ -88,12 +100,12 @@ async function main() {
         where: { id: existing.id },
         data: { name: c.name },
       });
-      gradeSectionToId.set(`${c.grade}-${c.section}`, existing.id);
+      gradeSectionToId.set(`${mappedGrade}-${c.section}`, existing.id);
     } else {
       const created = await prisma.class.create({
-        data: { name: c.name, grade: c.grade, section: c.section },
+        data: { name: c.name, grade: mappedGrade, section: c.section },
       });
-      gradeSectionToId.set(`${c.grade}-${c.section}`, created.id);
+      gradeSectionToId.set(`${mappedGrade}-${c.section}`, created.id);
     }
   }
 
@@ -102,7 +114,12 @@ async function main() {
   // 2. 导入用户（按 username upsert）
   for (const u of data.users) {
     const classId = u.classRef
-      ? gradeSectionToId.get(`${u.classRef.grade}-${u.classRef.section}`) ?? null
+      ? gradeSectionToId.get(`${mapLegacyIcGrade(String(u.classRef.grade * 100 + u.classRef.section), u.classRef.grade)}-${u.classRef.section}`) ?? null
+      : null;
+    const managedGrade = typeof u.managedGrade === "number"
+      ? ((u.role === "DUTY_TEACHER" || u.role === "GRADE_LEADER") && u.managedGrade === 6
+          ? null
+          : mapLegacyIcGrade(String(u.managedGrade * 100), u.managedGrade))
       : null;
 
     const passwordHash =
@@ -118,7 +135,7 @@ async function main() {
         password: passwordHash,
         role: u.role,
         classId,
-        managedGrade: u.managedGrade,
+        managedGrade,
       },
       update: {
         name: u.name,
@@ -127,7 +144,7 @@ async function main() {
           : {}),
         role: u.role,
         classId,
-        managedGrade: u.managedGrade,
+        managedGrade,
       },
     });
   }

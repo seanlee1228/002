@@ -107,13 +107,13 @@ export function AdminView({ data, loading, onDataUpdate }: DashboardViewProps) {
   }, [attendanceRange, loadAttendance]);
 
   // ---- 图表配置 ----
+  // 管理员仪表盘仅展示 1–5 年级趋势（与 /api/scores/dashboard 管理员范围一致）
   const gradeLabels = useMemo<Record<string, string>>(() => ({
     grade1Rate: t("gradeLabels.grade1Rate"),
     grade2Rate: t("gradeLabels.grade2Rate"),
     grade3Rate: t("gradeLabels.grade3Rate"),
     grade4Rate: t("gradeLabels.grade4Rate"),
     grade5Rate: t("gradeLabels.grade5Rate"),
-    grade6Rate: t("gradeLabels.grade6Rate"),
     overallRate: t("gradeLabels.overallRate"),
   }), [t]);
 

@@ -32,6 +32,66 @@
 
 ## 历史记录
 
+### 2026-03-23 稳定性测试与 CI 编排
+
+| 项目 | 内容 |
+|------|------|
+| **类型** | chore（测试、脚本、文档、CI） |
+| **分级** | P2 |
+| **影响范围** | `tests/all-modules-smoke.spec.ts` 忽略 RSC `ERR_ABORTED`；`tests/class-teacher-and-subject-teacher.spec.ts` 拆分为纯班主任 teacher2 / 双角色 teacher1；新增 `scripts/api-stability-smoke.ts`（末尾 `export {}` 避免与 `scripts` 下其他脚本 `main` 全局冲突导致 `npm run build` 失败）；`package.json` 增加 `test:api-stability`、`test:stability:full`、`audit:baseline:after-seed`；`.github/workflows/ci.yml`；`docs/stability-test-runbook.md`；README 命令表；部分 ESLint 清理 |
+| **回滚点** | 回退 Git 至变更前提交；不涉及 DB schema / 生产 `.env` |
+
+**执行清单（极简 SOP · 本地）**
+- [x] 本地 `npm run build` 通过
+- [x] `npm run test:contract-sync` 通过
+- [ ] `npm run deploy:ssh` — **不适用**（非生产功能发布，仅测试与 CI）
+- [ ] 部署后健康检查 / 生产冒烟 — **不适用**
+
+**验收结论**：通过（本地构建 + 契约测试；API 抽检与 E2E 需本机 `npm run dev` 后执行）
+
+**后续待办**：无
+
+---
+
+### 2026-03-23 管理员仪表盘限定 1–5 年级
+
+| 项目 | 内容 |
+|------|------|
+| **类型** | 功能修改 |
+| **分级** | P2 |
+| **影响范围** | 新增 `src/lib/admin-dashboard-scope.ts`（`ADMIN_DASHBOARD_GRADES`）；`GET /api/scores/dashboard` 在 `ADMIN` 角色下班级范围与近 7 日趋势年级键限定为 1–5；管理员专属汇总（近 30 天/本学期达标率、薄弱项、值日记录、偏宽松雷达等）统一按 1–5 年级班级过滤；`GET /api/attendance/overview` 在 `ADMIN` 下班级与考勤统计同步限定 1–5；`admin-view` 近 7 日趋势图例去掉 6 年级曲线。 |
+| **回滚点** | 回退上述文件改动。 |
+
+**执行清单（本地）**
+- [x] `npm run build` 通过
+
+**验收结论**：通过（本地构建）
+
+**后续待办**：无
+
+---
+
+### 2026-03-23 融通班下线与本地回迁（仅本地）
+
+| 项目 | 内容 |
+|------|------|
+| **类型** | refactor（数据回迁 + 配置收口 + API 规范） |
+| **分级** | P1 |
+| **影响范围** | 新增一次性回迁脚本 `scripts/migrate-remove-ic-grade.ts`（按班级名首位数字将原 `grade=6` 班级回迁到 3/4/5 年级，清空原融通值日老师/年级负责人 `managedGrade`，并输出异常清单）；`prisma/seed.ts` 删除融通班与 `grade6` 负责人初始化；`scripts/import-data.ts` 增加旧数据兼容回迁映射；`messages/*/common.json`、`messages/*/dashboard.json` 移除融通语义；`/api/scoring` 与 `/api/scores/dashboard` 在值日老师/年级负责人未设置年级时返回 400，避免越权读取全校数据。 |
+| **回滚点** | 仅本地回滚到变更前代码，或使用 `prisma/backups/dev-before-remove-ic-*.db` 恢复本地数据库快照。 |
+
+**执行清单（本地）**
+- [x] 执行本地数据库快照（`prisma/backups/dev-before-remove-ic-20260323-105455.db`）
+- [x] 本地执行 `npm run data:migrate:remove-ic-grade`（本次数据中未发现 `grade=6` 班级，脚本安全退出）
+- [x] 本地 `npm run build` 通过
+- [x] 本地 `npm run audit:baseline` 通过（报告：`docs/baseline-report-2026-03-23.md`）
+- [x] 关键接口冒烟（未登录场景）：`/api/scoring`、`/api/scores/dashboard`、`/api/users/me/grade` 均返回 401 与标准错误体
+- [x] 未执行 `deploy:ssh` 与线上健康检查（按“仅本地修改”约束）
+
+**验收结论**：通过（本地）。
+
+**后续待办**：用“原融通值日老师”账号在本地实测一次登录→选择年级→进入评分页完整流程，补齐交互侧验收截图。
+
 ### 2026-03-11 检查画像阈值提示与偏宽松雷达
 
 | 项目 | 内容 |

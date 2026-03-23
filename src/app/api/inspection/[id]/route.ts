@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isManagerRole } from "@/lib/permissions";
 import { logDataChange, logError, getClientIP } from "@/lib/logger";
 import { getLocale, createTranslator } from "@/lib/server-i18n";
 

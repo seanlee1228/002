@@ -25,6 +25,14 @@ function appendStabilityError(err: StabilityError) {
   fs.appendFileSync(ERRORS_FILE, JSON.stringify(err) + "\n", "utf-8");
 }
 
+/** Next.js RSC 导航取消请求会产生 net::ERR_ABORTED，不计入稳定性失败 */
+function shouldIgnoreRequestFailure(url: string, errorText?: string | null): boolean {
+  if (url.includes("_rsc=")) return true;
+  const t = errorText ?? "";
+  if (t.includes("ERR_ABORTED") || t.includes("aborted")) return true;
+  return false;
+}
+
 test.describe("全模块冒烟", () => {
   test("ADMIN 登录后逐模块访问并关键点击，收集错误", async ({ page }) => {
     const errors: StabilityError[] = [];
@@ -49,6 +57,7 @@ test.describe("全模块冒烟", () => {
     page.on("requestfailed", (req) => {
       const url = req.url();
       const failure = req.failure();
+      if (shouldIgnoreRequestFailure(url, failure?.errorText)) return;
       errors.push({
         timestamp: ts(),
         phase: "module",

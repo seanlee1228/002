@@ -7,6 +7,7 @@ import {
 } from "@/lib/attendance/time-matcher";
 import { CURRENT_CALENDAR } from "@/lib/school-calendar";
 import { fetchClassReviewSummary } from "@/lib/fetch-attendance";
+import { ADMIN_DASHBOARD_GRADES } from "@/lib/admin-dashboard-scope";
 
 type AttendanceRange = "day" | "week" | "month";
 
@@ -100,23 +101,27 @@ export async function GET(req: Request) {
   const { today, startDate, endDate } = getBeijingDateRange(range);
   const dateList = enumerateDateStrings(startDate, endDate);
   const todayDayOfWeek = getBejingDayOfWeek();
-  const dayOfWeekFilter = range === "day" ? todayDayOfWeek : undefined;
 
-  // 年级过滤
+  // 年级过滤（管理员仅 1–5 年级，与管理员仪表盘一致）
   const gradeFilter =
     role === "GRADE_LEADER" && managedGrade
       ? { class: { grade: managedGrade } }
-      : {};
+      : role === "ADMIN"
+        ? { class: { grade: { in: [...ADMIN_DASHBOARD_GRADES] } } }
+        : {};
 
   // 1) 班级列表
   const classes = await prisma.class.findMany({
     where:
-      role === "GRADE_LEADER" && managedGrade ? { grade: managedGrade } : {},
+      role === "GRADE_LEADER" && managedGrade
+        ? { grade: managedGrade }
+        : role === "ADMIN"
+          ? { grade: { in: [...ADMIN_DASHBOARD_GRADES] } }
+          : {},
     select: { id: true, grade: true, name: true },
     orderBy: [{ grade: "asc" }, { section: "asc" }],
   });
   const classIdToGrade = new Map(classes.map((c) => [c.id, c.grade]));
-  const classIdToName = new Map(classes.map((c) => [c.id, c.name]));
 
   // 2) 各班各星期的室外课基数
   const slotCountByClassAndWeekday = await prisma.courseSlot.groupBy({

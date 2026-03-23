@@ -58,6 +58,10 @@ npm run dev
 | `npm run build` | 生产构建（含 migrate deploy） |
 | `npm run start` | 启动生产服务器 |
 | `npm run lint` | ESLint 检查 |
+| `npm run test:e2e` | 注入 seed 后运行 Playwright（需另开终端 `npm run dev`） |
+| `npm run test:api-stability` | API 轻量抽检（需本机 3001 已启动） |
+| `npm run test:stability:full` | 一键：`lint` → `build` → 契约测试 → API 抽检 → E2E（需 dev） |
+| `npm run audit:baseline:after-seed` | seed 后基线审计（表计数与种子一致） |
 | `npm run db:seed` | 注入种子数据 |
 | `npm run db:seed:300` | 注入 300 天模拟数据 |
 | `npm run db:reset` | 重置数据库 |

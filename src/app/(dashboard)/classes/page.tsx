@@ -81,7 +81,7 @@ export default function ClassesPage() {
     };
 
     fetchClasses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [status, hasAccess, tc]);
 
   useEffect(() => {

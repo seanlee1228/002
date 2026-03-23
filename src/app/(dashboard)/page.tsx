@@ -59,7 +59,7 @@ export default function DashboardPage() {
     };
 
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [status, role, tc]);
 
   // 子视图更新数据的回调（如 AI 分析刷新后）

@@ -198,7 +198,7 @@ export default function WeeklyReviewPage() {
     setSelectedClass(null);
     setFormValues({});
     fetchData(undefined, weekTab);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [status, weekTab, fetchData]);
 
   const handleSelectClass = useCallback(
